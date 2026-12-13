@@ -65,12 +65,24 @@
         break;
     }
 
+    // Bystanders flee the fight zone — the struggle reads in the water.
+    if (G.phase === 'fight' && G.hooked) {
+      var fdx = f.x - G.hooked.x, fdy = f.y - G.hooked.y;
+      var fd = Math.hypot(fdx, fdy);
+      if (fd < 300 && fd > 1) {
+        targetVx += (fdx / fd) * 190 * (1 - fd / 300);
+        targetVy += (fdy / fd) * 120 * (1 - fd / 300);
+        if (Math.abs(targetVx) > 4) f.dir = targetVx > 0 ? 1 : -1;
+      }
+    }
+
     // Stay in the species' depth band and inside the sea.
     var top = T.depthY(sp.depth[0]), bottom = T.depthY(sp.depth[1]);
     if (f.y < top) targetVy += (top - f.y) * 1.4;
     if (f.y > bottom) targetVy += (bottom - f.y) * 1.4;
-    if (f.x < 70) { f.dir = 1; targetVx = Math.abs(targetVx); }
-    if (f.x > T.W - 70) { f.dir = -1; targetVx = -Math.abs(targetVx); }
+    var margin = sp.id === 'king' ? -40 : 70; // the King's tail may leave frame
+    if (f.x < margin) { f.dir = 1; targetVx = Math.abs(targetVx); }
+    if (f.x > T.W - margin) { f.dir = -1; targetVx = -Math.abs(targetVx); }
 
     var c = T.currentAt(f.x, f.y);
     if (c) targetVx += c.dir * 20 * c.strength;

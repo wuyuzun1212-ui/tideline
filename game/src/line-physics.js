@@ -10,7 +10,7 @@
 
   T.rodTip = function () {
     var bob = Math.sin(G.time * 1.4) * 4;
-    return { x: G.boatX + 86, y: T.SURFACE - 74 + bob };
+    return { x: G.boatX + 108, y: T.SURFACE - 92 + bob };
   };
 
   T.updateLure = function (dt) {
@@ -168,15 +168,16 @@
       if (f.state === 'dash' && Math.sign(f.dashDir) !== current.dir) inCounterCurrent = true;
       if (input.pullX !== 0 && Math.sign(input.pullX) === current.dir && f.state !== 'rest') inCounterCurrent = true;
       if (inCounterCurrent) {
-        f.stamina = Math.max(0, f.stamina - 7.5 * current.strength * dt);
-        if (Math.random() < dt * 8) T.floater(f.x, f.y - sp.size * 0.7, 'CURRENT DRAIN', T.PAL.seafoam, 15);
+        // The assist is real: counter-current drain runs at 1.5x the base rate.
+        f.stamina = Math.max(0, f.stamina - 7.5 * 1.5 * current.strength * dt);
+        if (Math.random() < dt * 1.1) T.floater(f.x, f.y - sp.size * 0.95, 'CURRENT ASSIST ×1.5', T.PAL.seafoam, 16);
       }
     }
 
     // Reel drags the fish toward the boat; release lets it run.
     var reelRate = 0;
     if (input.reel && !input.release) {
-      reelRate = (T.hasUpgrade('reel') ? 1.3 : 1) * (150 - 70 * stamina01);
+      reelRate = (T.hasUpgrade('reel') ? 1.3 : 1) * (185 - 85 * stamina01); // an exhausted fish comes to hand
       fx -= ux * reelRate * 2.4;
       fy -= uy * reelRate * 2.4;
     } else if (input.release) {
@@ -215,15 +216,26 @@
       if (sx > 0 && sx < T.W) T.splashAt(sx, 0.35);
     }
 
+    // Directional wake while the fish surges.
+    if (f.state === 'dash' && Math.random() < dt * 40) {
+      G.particles.push({
+        x: f.x - f.dashDir * sp.size * 0.5, y: f.y + (Math.random() - 0.5) * sp.size * 0.4,
+        vx: -f.dashDir * (60 + Math.random() * 90), vy: (Math.random() - 0.5) * 60,
+        life: 0.5 + Math.random() * 0.4, t: 0, r: 2 + Math.random() * 3.4,
+        color: '#eef3df', gravity: -30
+      });
+    }
+
     G.fight = {
       distance: Math.max(0, (dist - 60) / 11),
       stamina01: f.stamina / f.staminaMax,
       tension01: G.tension / cap,
-      state: f.state
+      state: f.state,
+      currentAssist: inCounterCurrent
     };
 
     if (G.tension >= cap) { T.snapLine(f); return; }
-    if (dist < 118 && f.stamina / f.staminaMax < 0.62) { T.catchFish(f); return; }
+    if (dist < 148 && f.stamina / f.staminaMax < 0.72) { T.catchFish(f); return; }
     if (dist > 980) {
       T.showBanner('IT SPOOLS YOU', 'The fish took every metre of line');
       f.state = 'swim';

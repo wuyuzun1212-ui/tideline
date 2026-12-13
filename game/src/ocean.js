@@ -18,17 +18,33 @@
     return null;
   };
 
-  // Deterministic scenery layout (kelp, coral, rocks, wreck) from the seed.
+  // Deterministic scenery: clustered kelp blades, branching/fan coral,
+  // rock walls left, reef right, open channel in the middle.
   T.scenery = null;
   T.buildScenery = function () {
     var rng = T.makeRng(987654);
-    var kelp = [], coral = [], rocks = [], i;
-    for (i = 0; i < 26; i++) kelp.push({ x: 30 + rng() * (T.W - 60), h: 70 + rng() * 150, sway: rng() * 6.28, w: 5 + rng() * 5 });
-    for (i = 0; i < 16; i++) coral.push({ x: 40 + rng() * (T.W - 80), r: 12 + rng() * 26, hue: rng() });
-    for (i = 0; i < 12; i++) rocks.push({ x: rng() * T.W, w: 60 + rng() * 150, h: 18 + rng() * 42 });
+    var kelp = [], coral = [], i, j;
+    // Kelp in uneven clusters, denser near the rock wall and reef.
+    var clusterX = [70, 150, 235, 420, 760, 905, 1030, 1140, 1225];
+    for (i = 0; i < clusterX.length; i++) {
+      var blades = 3 + Math.floor(rng() * 5);
+      for (j = 0; j < blades; j++) {
+        kelp.push({
+          x: clusterX[i] + (rng() - 0.5) * 64,
+          h: 60 + rng() * 165, sway: rng() * 6.28,
+          w: 7 + rng() * 8, lean: (rng() - 0.5) * 46, tone: rng()
+        });
+      }
+    }
+    for (i = 0; i < 18; i++) {
+      coral.push({
+        x: 40 + rng() * (T.W - 80), r: 14 + rng() * 30,
+        hue: rng(), kind: rng() < 0.55 ? 'branch' : 'fan', seed: rng() * 6.28
+      });
+    }
     var plankton = [];
     for (i = 0; i < 90; i++) plankton.push({ x: rng() * T.W, y: T.SURFACE + rng() * (T.H - T.SURFACE), r: 0.8 + rng() * 1.8, drift: 0.4 + rng() });
-    T.scenery = { kelp: kelp, coral: coral, rocks: rocks, plankton: plankton };
+    T.scenery = { kelp: kelp, coral: coral, plankton: plankton };
   };
   T.buildScenery();
 

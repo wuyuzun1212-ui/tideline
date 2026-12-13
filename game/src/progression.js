@@ -21,7 +21,7 @@
     if (G.legendarySpawned) return;
     if (G.caught >= 5 || G.timeLeft <= 75) {
       G.legendarySpawned = true;
-      var king = T.spawnFish('king', 180, T.depthY(0.72));
+      var king = T.spawnFish('king', 300, T.depthY(0.80));
       king.dir = 1;
       T.showBanner('SOMETHING VAST BELOW', 'The Abyssal King has entered the bay');
       T.floater(king.x, king.y - 90, 'THE ABYSSAL KING', T.PAL.gold, 24);
@@ -36,6 +36,7 @@
       offer.push(pool.splice(i, 1)[0]);
     }
     G.upgradeOffer = offer;
+    G.banner = null; G.floaters = []; // clean state switch: no fight residue
     G.phase = 'upgrade';
   };
 
@@ -55,16 +56,27 @@
     var earnings = G.dayWorth;
     var rank = earnings >= 4200 ? 'S' : earnings >= 2600 ? 'A' : earnings >= 1500 ? 'B'
       : earnings >= 800 ? 'C' : 'D';
+    var kingKg = G.collection.king || 0, bestCatch = 0;
+    for (var i = 0; i < G.log.length; i++) {
+      if (G.log[i].value > bestCatch) bestCatch = G.log[i].value;
+      if (G.log[i].name === 'The Abyssal King') kingKg = G.log[i].kg;
+    }
     return {
       earnings: earnings, caught: G.caught, counters: G.counters,
       collection: T.save.collectionCount(), totalSpecies: T.SPECIES.length,
-      rank: rank, legendary: G.legendaryCaught, best: Math.max(T.save.best, earnings)
+      rank: rank, legendary: G.legendaryCaught, best: Math.max(T.save.best, earnings),
+      kingKg: kingKg, bestCatch: bestCatch
     };
   };
 
   T.endExpedition = function () {
     G.phase = 'settlement';
     G.hooked = null;
+    G.banner = null; G.floaters = [];
+    // A caught legend never still swims in the background.
+    if (G.legendaryCaught) {
+      G.fishes = G.fishes.filter(function (f) { return f.sp.id !== 'king'; });
+    }
     T.save.recordExpedition(G.dayWorth);
     if (G.legendaryCaught) T.sound.catchFish(true);
   };

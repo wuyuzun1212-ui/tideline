@@ -24,37 +24,37 @@
   }
 
   function drawTopBar(ctx) {
-    panel(ctx, 16, 14, 470, 58);
+    panel(ctx, 16, 12, 424, 52, 0.66);
     ctx.textAlign = 'left';
     ctx.fillStyle = PAL.cream;
     ctx.font = '700 24px Georgia, serif';
-    ctx.fillText('TIDELINE', 32, 42);
+    ctx.fillText('TIDELINE', 32, 38);
     ctx.font = '600 12px Georgia, serif';
     ctx.fillStyle = 'rgba(244,232,200,0.75)';
-    ctx.fillText('BORROW THE CURRENT', 33, 61);
+    ctx.fillText('BORROW THE CURRENT', 33, 56);
 
     var mm = Math.floor(Math.max(0, G.timeLeft) / 60);
     var ss = Math.floor(Math.max(0, G.timeLeft) % 60);
     ctx.fillStyle = G.timeLeft < 30 ? '#e88a76' : PAL.cream;
     ctx.font = '700 26px Georgia, serif'; ctx.textAlign = 'right';
-    ctx.fillText(mm + ':' + (ss < 10 ? '0' : '') + ss, 470, 44);
+    ctx.fillText(mm + ':' + (ss < 10 ? '0' : '') + ss, 424, 40);
     ctx.font = '600 11px Georgia, serif';
     ctx.fillStyle = 'rgba(244,232,200,0.7)';
-    ctx.fillText('EXPEDITION', 470, 61);
+    ctx.fillText('EXPEDITION', 424, 57);
 
     // Purse: coins, catch count, the day's worth at the shop.
-    panel(ctx, T.W - 386, 14, 370, 58);
+    panel(ctx, T.W - 356, 12, 340, 52, 0.66);
     ctx.textAlign = 'left';
     ctx.fillStyle = PAL.gold;
-    ctx.beginPath(); ctx.arc(T.W - 356, 38, 11, 0, 6.29); ctx.fill();
+    ctx.beginPath(); ctx.arc(T.W - 326, 35, 11, 0, 6.29); ctx.fill();
     ctx.fillStyle = '#7a5a18'; ctx.font = '700 13px Georgia, serif'; ctx.textAlign = 'center';
-    ctx.fillText('$', T.W - 356, 43);
+    ctx.fillText('$', T.W - 326, 40);
     ctx.textAlign = 'left'; ctx.fillStyle = PAL.cream;
     ctx.font = '700 24px Georgia, serif';
-    ctx.fillText('$' + G.coins, T.W - 338, 44);
+    ctx.fillText('$' + G.coins, T.W - 308, 40);
     ctx.font = '600 12px Georgia, serif';
     ctx.fillStyle = 'rgba(244,232,200,0.8)';
-    ctx.fillText('CAUGHT ' + G.caught + '   ·   DAY\'S WORTH $' + G.dayWorth, T.W - 338, 63);
+    ctx.fillText('CAUGHT ' + G.caught + '   ·   DAY\'S WORTH $' + G.dayWorth, T.W - 308, 58);
   }
 
   function drawLog(ctx) {
@@ -147,10 +147,10 @@
     if (G.phase !== 'fight' || !G.hooked || !G.fight) return;
     var f = G.hooked, fight = G.fight;
     // Pressure gauge, bottom centre — an old ship's instrument.
-    var cx = T.W / 2, cy = T.H - 66, r = 52;
-    panel(ctx, cx - 250, T.H - 138, 500, 124, 0.78);
+    var cx = T.W / 2, cy = T.H - 72, r = 60;
+    panel(ctx, cx - 290, T.H - 156, 580, 142, 0.82);
     ctx.save();
-    ctx.translate(cx - 168, cy);
+    ctx.translate(cx - 196, cy);
     ctx.fillStyle = '#e9dcbc';
     ctx.beginPath(); ctx.arc(0, 0, r, 0, 6.29); ctx.fill();
     ctx.strokeStyle = '#8a6f45'; ctx.lineWidth = 5;
@@ -179,11 +179,11 @@
     ctx.fillText('LINE TENSION', 0, 30);
     ctx.restore();
 
-    var gx = cx - 92, gw = 300;
+    var gx = cx - 108, gw = 356;
     ctx.textAlign = 'left';
     ctx.fillStyle = PAL.cream; ctx.font = '700 17px Georgia, serif';
-    ctx.fillText(f.sp.name.toUpperCase() + '  ' + (Math.round(f.kg * 10) / 10) + ' kg', gx, T.H - 112);
-    stars(ctx, gx + ctx.measureText(f.sp.name.toUpperCase() + '  ' + (Math.round(f.kg * 10) / 10) + ' kg').width + 10, T.H - 112, f.sp.stars, 14);
+    ctx.fillText(f.sp.name.toUpperCase() + '  ' + (Math.round(f.kg * 10) / 10) + ' kg', gx, T.H - 126);
+    stars(ctx, gx + ctx.measureText(f.sp.name.toUpperCase() + '  ' + (Math.round(f.kg * 10) / 10) + ' kg').width + 10, T.H - 126, f.sp.stars, 14);
 
     function bar(y, label, frac, color, valueText) {
       ctx.fillStyle = 'rgba(244,232,200,0.8)'; ctx.font = '700 11.5px Georgia, serif';
@@ -196,14 +196,25 @@
       ctx.fillText(valueText, gx + gw, y - 5);
       ctx.textAlign = 'left';
     }
-    bar(T.H - 92, 'FISH STAMINA', fight.stamina01, fight.stamina01 < 0.3 ? PAL.gold : PAL.seafoam,
+    bar(T.H - 104, 'FISH STAMINA', fight.stamina01, fight.stamina01 < 0.3 ? PAL.gold : PAL.seafoam,
       Math.round(fight.stamina01 * 100) + '%');
-    bar(T.H - 58, 'DISTANCE', T.clamp(fight.distance / 60, 0, 1), PAL.apricot,
+    bar(T.H - 66, 'DISTANCE', T.clamp(fight.distance / 60, 0, 1), PAL.apricot,
       fight.distance.toFixed(1) + ' m');
-    ctx.fillStyle = fight.tension01 > 0.75 ? '#e88a76' : 'rgba(244,232,200,0.85)';
-    ctx.font = '700 13px Georgia, serif';
+    ctx.fillStyle = fight.tension01 > 0.75 ? '#e88a76' : PAL.cream;
+    ctx.font = '700 21px Georgia, serif';
     ctx.fillText('TENSION ' + Math.round(fight.tension01 * 100) + '%' +
-      (fight.tension01 > 0.75 ? ' — RELEASE!' : ''), gx, T.H - 24);
+      (fight.tension01 > 0.75 ? ' RELEASE!' : ''), gx, T.H - 26);
+    if (fight.currentAssist) {
+      // Pill riding above the gauge panel, clear of every readout.
+      ctx.font = '700 16px Georgia, serif';
+      var assistText = 'CURRENT ASSIST ×1.5';
+      var assistW = ctx.measureText(assistText).width + 32;
+      panel(ctx, gx + gw - assistW, T.H - 196, assistW, 32, 0.82);
+      ctx.textAlign = 'center';
+      ctx.fillStyle = PAL.seafoam;
+      ctx.fillText(assistText, gx + gw - assistW / 2, T.H - 175);
+      ctx.textAlign = 'left';
+    }
   }
 
   function drawBanner(ctx) {
@@ -242,9 +253,9 @@
     ctx.globalAlpha = 1;
   }
 
-  function upgradeIcon(ctx, icon, x, y, s) {
+  function upgradeIcon(ctx, icon, x, y, s, accent) {
     ctx.save(); ctx.translate(x, y);
-    ctx.strokeStyle = PAL.gold; ctx.fillStyle = PAL.gold; ctx.lineWidth = 3; ctx.lineCap = 'round';
+    ctx.strokeStyle = accent || PAL.gold; ctx.fillStyle = accent || PAL.gold; ctx.lineWidth = Math.max(3, s * 0.09); ctx.lineCap = 'round';
     if (icon === 'anchor') {
       ctx.beginPath(); ctx.arc(0, -s * 0.55, s * 0.2, 0, 6.29); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(0, -s * 0.35); ctx.lineTo(0, s * 0.6); ctx.stroke();
@@ -289,33 +300,53 @@
     ctx.fillStyle = 'rgba(244,232,200,0.8)';
     ctx.fillText('The harbour chandler offers three fittings — pick one (click or 1/2/3)', T.W / 2, 180);
 
-    var cardW = 268, cardH = 330, gap = 34;
+    var cardW = 280, cardH = 356, gap = 34;
     var totalW = cardW * 3 + gap * 2;
-    var x0 = (T.W - totalW) / 2, y0 = 214;
+    var x0 = (T.W - totalW) / 2, y0 = 202;
     T._upgradeCards = [];
     for (var i = 0; i < G.upgradeOffer.length; i++) {
       var up = G.upgradeOffer[i];
       var x = x0 + i * (cardW + gap);
-      var lift = Math.sin(t * 2 + i * 1.4) * 4;
+      var lift = Math.sin(t * 2 + i * 1.4) * 3 - (i === 1 ? 8 : 0);
+      var tilt = (i - 1) * 0.012;
       T._upgradeCards.push({ x: x, y: y0, w: cardW, h: cardH });
-      // Paper card with a brass edge.
+      ctx.save();
+      ctx.translate(x + cardW / 2, y0 + lift + cardH / 2); ctx.rotate(tilt);
+      ctx.translate(-cardW / 2, -cardH / 2);
+      // Harbour-catalogue card: accent band per role, big drawn fitting.
       ctx.fillStyle = '#f1e5c6';
-      ctx.strokeStyle = PAL.gold; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.roundRect(x, y0 + lift, cardW, cardH, 14); ctx.fill(); ctx.stroke();
-      ctx.strokeStyle = 'rgba(138,111,69,0.5)'; ctx.lineWidth = 1.4;
-      ctx.beginPath(); ctx.roundRect(x + 10, y0 + lift + 10, cardW - 20, cardH - 20, 10); ctx.stroke();
-      upgradeIcon(ctx, up.icon, x + cardW / 2, y0 + lift + 88, 46);
-      ctx.fillStyle = PAL.ink; ctx.font = '700 24px Georgia, serif'; ctx.textAlign = 'center';
-      ctx.fillText(up.name, x + cardW / 2, y0 + lift + 176);
-      ctx.fillStyle = PAL.brick; ctx.font = '700 18px Georgia, serif';
-      ctx.fillText(up.desc, x + cardW / 2, y0 + lift + 210);
-      ctx.fillStyle = 'rgba(9,31,45,0.7)'; ctx.font = 'italic 15px Georgia, serif';
-      ctx.fillText(up.note, x + cardW / 2, y0 + lift + 242);
+      ctx.strokeStyle = up.accent; ctx.lineWidth = 3.4;
+      ctx.beginPath(); ctx.roundRect(0, 0, cardW, cardH, 14); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = up.accent;
+      ctx.beginPath(); ctx.roundRect(0, 0, cardW, 44, [14, 14, 0, 0]); ctx.fill();
+      ctx.fillStyle = PAL.cream; ctx.font = '700 15px Georgia, serif'; ctx.textAlign = 'center';
+      ctx.fillText(up.role + '  ·  ' + (i + 1), cardW / 2, 29);
+      // Icon medallion, drawn large with shading.
+      ctx.fillStyle = 'rgba(138,111,69,0.16)';
+      ctx.beginPath(); ctx.arc(cardW / 2, 122, 62, 0, 6.29); ctx.fill();
+      ctx.strokeStyle = 'rgba(138,111,69,0.45)'; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.arc(cardW / 2, 122, 62, 0, 6.29); ctx.stroke();
+      upgradeIcon(ctx, up.icon, cardW / 2, 122, 72, up.accent);
+      ctx.fillStyle = PAL.ink; ctx.font = '700 25px Georgia, serif';
+      ctx.fillText(up.name, cardW / 2, 222);
+      ctx.fillStyle = up.accent; ctx.font = '700 27px Georgia, serif';
+      ctx.fillText(up.big, cardW / 2, 260);
+      ctx.fillStyle = 'rgba(9,31,45,0.72)'; ctx.font = 'italic 15.5px Georgia, serif';
+      ctx.fillText(up.desc, cardW / 2, 290);
+      ctx.fillText(up.note, cardW / 2, 314);
       var owned = G.upgrades[up.id] || 0;
-      ctx.fillStyle = 'rgba(9,31,45,0.55)'; ctx.font = '600 13px Georgia, serif';
-      ctx.fillText(owned ? 'Already fitted ×' + owned : 'New fitting', x + cardW / 2, y0 + lift + 282);
-      ctx.fillStyle = PAL.teal; ctx.font = '700 15px Georgia, serif';
-      ctx.fillText('[ ' + (i + 1) + ' ]', x + cardW / 2, y0 + lift + 308);
+      if (owned) {
+        ctx.save();
+        ctx.translate(cardW - 52, 74); ctx.rotate(0.22);
+        ctx.strokeStyle = PAL.brick; ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.arc(0, 0, 27, 0, 6.29); ctx.stroke();
+        ctx.fillStyle = PAL.brick; ctx.font = '700 13px Georgia, serif';
+        ctx.fillText('×' + owned, 0, 2);
+        ctx.font = '700 8.5px Georgia, serif';
+        ctx.fillText('FITTED', 0, 14);
+        ctx.restore();
+      }
+      ctx.restore();
     }
     // Current loadout.
     var ownedNames = Object.keys(G.upgrades).map(function (id) {
@@ -324,69 +355,105 @@
       }
       return id;
     });
-    ctx.fillStyle = 'rgba(244,232,200,0.85)'; ctx.font = '600 15px Georgia, serif'; ctx.textAlign = 'center';
-    ctx.fillText(ownedNames.length ? 'FITTED: ' + ownedNames.join('  ·  ') : 'No fittings yet — the boat is bare.', T.W / 2, y0 + cardH + 46);
+    var loadText = ownedNames.length ? 'FITTED: ' + ownedNames.join('  ·  ') : 'No fittings yet — the boat is bare.';
+    ctx.font = '600 15px Georgia, serif';
+    var loadW = ctx.measureText(loadText).width + 40;
+    panel(ctx, T.W / 2 - loadW / 2, y0 + cardH + 22, loadW, 34, 0.78);
+    ctx.fillStyle = PAL.cream; ctx.textAlign = 'center';
+    ctx.fillText(loadText, T.W / 2, y0 + cardH + 44);
   }
 
   function drawSettlement(ctx, t) {
     var s = T.settlement();
-    ctx.fillStyle = 'rgba(9,31,45,0.42)';
+    ctx.fillStyle = 'rgba(9,31,45,0.30)';
     ctx.fillRect(0, 0, T.W, T.H);
-    // The legendary leap behind the card.
+
+    // Left 55%: the trophy moment — the King breaches beside the small boat.
     if (s.legendary) {
-      var leap = { sp: T.speciesById('king'), x: 205, y: T.SURFACE - 40 + Math.sin(t * 1.6) * 8,
-        vx: 60, vy: -30, dir: 1, phase: t * 3, puff: 0, hooked: false };
+      var leap = { sp: T.speciesById('king'), x: 336, y: T.SURFACE - 34 + Math.sin(t * 1.6) * 6,
+        vx: 90, vy: -70, dir: 1, phase: t * 3.2, puff: 0, hooked: false, drawScale: 0.92 };
+      ctx.save();
+      ctx.translate(leap.x, leap.y); ctx.rotate(-0.36); ctx.translate(-leap.x, -leap.y);
       T.drawFish(ctx, leap, t);
-      T.splashAt(205, 0.25);
+      ctx.restore();
+      // Breach splash crown under the leap.
+      ctx.strokeStyle = 'rgba(244,232,200,0.85)'; ctx.lineCap = 'round';
+      for (var sp2 = 0; sp2 < 9; sp2++) {
+        var sx = 250 + sp2 * 26, sh = 26 + Math.sin(sp2 * 1.7 + t * 3) * 12 + (sp2 === 4 ? 30 : 0);
+        ctx.lineWidth = 3.4;
+        ctx.beginPath();
+        ctx.moveTo(sx, T.SURFACE + 6);
+        ctx.quadraticCurveTo(sx + (sp2 - 4) * 4, T.SURFACE - sh, sx + (sp2 - 4) * 9, T.SURFACE - sh * 0.35);
+        ctx.stroke();
+      }
+      ctx.fillStyle = 'rgba(244,232,200,0.9)';
+      ctx.font = '700 19px Georgia, serif'; ctx.textAlign = 'center';
+      ctx.fillText('THE ABYSSAL KING', 348, T.SURFACE + 92);
+      ctx.font = 'italic 600 15px Georgia, serif';
+      ctx.fillStyle = 'rgba(244,232,200,0.8)';
+      ctx.fillText('borrowed currents brought down a legend', 348, T.SURFACE + 116);
     }
-    var w = 560, h = 470, x = (T.W - w) / 2, y = 118;
+
+    // Right 45%: nautical certificate. The seal owns its blank corner;
+    // no title, row or number ever runs beneath it.
+    var w = 512, h = 556, x = T.W - w - 44, y = 82;
     ctx.fillStyle = '#f1e5c6'; ctx.strokeStyle = PAL.gold; ctx.lineWidth = 3.4;
     ctx.beginPath(); ctx.roundRect(x, y, w, h, 16); ctx.fill(); ctx.stroke();
     ctx.strokeStyle = 'rgba(138,111,69,0.55)'; ctx.lineWidth = 1.4;
     ctx.beginPath(); ctx.roundRect(x + 12, y + 12, w - 24, h - 24, 12); ctx.stroke();
 
-    ctx.textAlign = 'center';
-    ctx.fillStyle = PAL.brick; ctx.font = '700 20px Georgia, serif';
-    ctx.fillText(s.legendary ? 'LEGENDARY CATCH' : 'EXPEDITION COMPLETE', T.W / 2, y + 54);
-    ctx.fillStyle = PAL.ink; ctx.font = '700 40px Georgia, serif';
-    ctx.fillText(s.legendary ? 'THE ABYSSAL KING' : 'THE DAY\'S HAUL', T.W / 2, y + 98);
-    if (s.legendary) {
-      ctx.fillStyle = 'rgba(9,31,45,0.65)'; ctx.font = 'italic 600 16px Georgia, serif';
-      ctx.fillText('Borrowed currents brought down a legend', T.W / 2, y + 124);
-    }
-    // Rank seal.
+    ctx.textAlign = 'left';
+    ctx.fillStyle = PAL.brick; ctx.font = '700 19px Georgia, serif';
+    ctx.fillText(s.legendary ? 'LEGENDARY CATCH' : 'EXPEDITION COMPLETE', x + 44, y + 56);
+    ctx.fillStyle = PAL.ink; ctx.font = '700 33px Georgia, serif';
+    ctx.fillText(s.legendary ? 'THE ABYSSAL' : 'THE DAY\'S HAUL', x + 44, y + 96);
+    if (s.legendary) ctx.fillText('KING', x + 44, y + 132);
+
+    // Rank seal, alone in the certificate's top-right blank.
     ctx.save();
-    ctx.translate(x + w - 78, y + 128); ctx.rotate(0.16);
-    ctx.strokeStyle = PAL.brick; ctx.lineWidth = 3.4;
-    ctx.beginPath(); ctx.arc(0, 0, 44, 0, 6.29); ctx.stroke();
-    ctx.fillStyle = PAL.brick; ctx.font = '700 52px Georgia, serif';
-    ctx.fillText(s.rank, 0, 19);
+    ctx.translate(x + w - 86, y + 92); ctx.rotate(0.14);
+    ctx.strokeStyle = PAL.brick; ctx.lineWidth = 3.6;
+    ctx.beginPath(); ctx.arc(0, 0, 50, 0, 6.29); ctx.stroke();
+    ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.arc(0, 0, 42, 0, 6.29); ctx.stroke();
+    ctx.fillStyle = PAL.brick; ctx.font = '700 56px Georgia, serif'; ctx.textAlign = 'center';
+    ctx.fillText(s.rank, 0, 14);
     ctx.font = '700 11px Georgia, serif';
-    ctx.fillText('RANK', 0, 36);
+    ctx.fillText('RANK', 0, 34);
     ctx.restore();
+
+    // Hero trophy weight.
+    var heroY = y + (s.legendary ? 196 : 168);
+    if (s.legendary && s.kingKg) {
+      ctx.textAlign = 'left';
+      ctx.fillStyle = PAL.ink; ctx.font = '700 54px Georgia, serif';
+      ctx.fillText((Math.round(s.kingKg * 10) / 10) + ' kg', x + 44, heroY);
+      ctx.fillStyle = PAL.brick; ctx.font = '700 15px Georgia, serif';
+      ctx.fillText('★ ★ ★ ★ ★   NEW RECORD', x + 46, heroY + 30);
+    }
 
     var rows = [
       ['Total earnings', '$' + s.earnings],
+      ['Best single catch', '$' + s.bestCatch],
       ['Fish caught', String(s.caught)],
       ['Perfect counters', String(s.counters)],
-      ['Collection', s.collection + ' / ' + s.totalSpecies + ' species'],
-      ['Best expedition', '$' + s.best]
+      ['Collection', s.collection + ' / ' + s.totalSpecies + ' species']
     ];
-    ctx.font = '600 19px Georgia, serif';
+    var rowY = heroY + 76;
     for (var i = 0; i < rows.length; i++) {
-      var ry = y + 172 + i * 42;
+      var ry = rowY + i * 40;
       ctx.textAlign = 'left'; ctx.fillStyle = 'rgba(9,31,45,0.72)';
-      ctx.fillText(rows[i][0], x + 70, ry);
+      ctx.font = '600 18px Georgia, serif';
+      ctx.fillText(rows[i][0], x + 44, ry);
       ctx.textAlign = 'right'; ctx.fillStyle = PAL.ink; ctx.font = '700 21px Georgia, serif';
-      ctx.fillText(rows[i][1], x + w - 70, ry);
-      ctx.font = '600 19px Georgia, serif';
+      ctx.fillText(rows[i][1], x + w - 44, ry);
       ctx.strokeStyle = 'rgba(138,111,69,0.35)'; ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.moveTo(x + 70, ry + 12); ctx.lineTo(x + w - 70, ry + 12); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x + 44, ry + 11); ctx.lineTo(x + w - 44, ry + 11); ctx.stroke();
     }
     // Buttons.
     T._settlementButtons = [
-      { x: x + 70, y: y + h - 76, w: 196, h: 48, label: 'FISH AGAIN', action: 'again' },
-      { x: x + w - 266, y: y + h - 76, w: 196, h: 48, label: 'COLLECTION', action: 'collection' }
+      { x: x + 44, y: y + h - 74, w: 202, h: 48, label: 'FISH AGAIN', action: 'again' },
+      { x: x + w - 246, y: y + h - 74, w: 202, h: 48, label: 'COLLECTION', action: 'collection' }
     ];
     for (var b = 0; b < T._settlementButtons.length; b++) {
       var btn = T._settlementButtons[b];
@@ -396,18 +463,18 @@
       ctx.fillText(btn.label, btn.x + btn.w / 2, btn.y + 31);
     }
     if (G.showCollection) {
-      panel(ctx, x + w + 18, y, 300, h, 0.88);
+      panel(ctx, 36, y + 150, 300, 400, 0.9);
       ctx.textAlign = 'left'; ctx.fillStyle = PAL.apricot; ctx.font = '700 15px Georgia, serif';
-      ctx.fillText('NATURAL HISTORY', x + w + 38, y + 36);
+      ctx.fillText('NATURAL HISTORY', 56, y + 186);
       for (var si = 0; si < T.SPECIES.length; si++) {
-        var sp = T.SPECIES[si], sy = y + 72 + si * 46;
+        var sp = T.SPECIES[si], sy = y + 222 + si * 40;
         var bestKg = G.collection[sp.id];
         ctx.fillStyle = bestKg ? PAL.cream : 'rgba(244,232,200,0.4)';
         ctx.font = '600 15px Georgia, serif';
-        ctx.fillText(bestKg ? sp.name : '— undiscovered —', x + w + 38, sy);
+        ctx.fillText(bestKg ? sp.name : '— undiscovered —', 56, sy);
         if (bestKg) {
           ctx.fillStyle = PAL.gold; ctx.font = '700 14px Georgia, serif'; ctx.textAlign = 'right';
-          ctx.fillText(bestKg + ' kg', x + w + 298, sy);
+          ctx.fillText(bestKg + ' kg', 316, sy);
           ctx.textAlign = 'left';
         }
       }
@@ -447,24 +514,26 @@
 
   T.drawUI = function (ctx, t) {
     if (G.phase === 'title') { drawTitle(ctx, t); drawFloaters(ctx); return; }
+    if (G.phase === 'upgrade') { drawUpgrade(ctx, t); return; }
+    if (G.phase === 'settlement') { drawSettlement(ctx, t); return; }
     drawTopBar(ctx);
     drawLog(ctx);
     drawDepthRuler(ctx);
     drawTags(ctx);
     drawFightGauges(ctx, t);
-    // Hint line.
+    // Hint line, clear of the boat and the gauge.
     if (G.phase === 'fishing' || G.phase === 'fight') {
-      ctx.textAlign = 'center';
       ctx.font = '600 15.5px Georgia, serif';
       var msg = G.message || '';
       var w = ctx.measureText(msg).width + 36;
-      panel(ctx, T.W / 2 - w / 2, G.phase === 'fight' ? 84 : T.H - 46, w, 32, 0.62);
+      var hx = G.phase === 'fight' ? 16 : T.W / 2 - w / 2;
+      var hy = G.phase === 'fight' ? T.H - 206 : T.H - 46;
+      panel(ctx, hx, hy, w, 32, 0.62);
+      ctx.textAlign = 'left';
       ctx.fillStyle = PAL.cream;
-      ctx.fillText(msg, T.W / 2, G.phase === 'fight' ? 105 : T.H - 25);
+      ctx.fillText(msg, hx + 18, hy + 21);
     }
     drawBanner(ctx);
     drawFloaters(ctx);
-    if (G.phase === 'upgrade') drawUpgrade(ctx, t);
-    if (G.phase === 'settlement') drawSettlement(ctx, t);
   };
 })();

@@ -5,7 +5,7 @@
 
   T.W = 1280; T.H = 720; T.SURFACE = 168;
   T.PAL = {
-    cream: '#F4E8C8', apricot: '#ECA66A', brick: '#C6533C', seafoam: '#83C9B5',
+    cream: '#F4E8C8', apricot: '#ECA66A', brick: '#C63D32', seafoam: '#83C9B5',
     teal: '#287E83', deep: '#123E51', ink: '#091F2D', gold: '#E9BE59'
   };
 
@@ -19,7 +19,7 @@
     { id:'sword',    name:'Swordfish',      stars:4, depth:[0.38,0.66], size:88,  kg:[30,68],     value:640, power:1.45, stamina:104,speed:150, freq:5.4,body:'#4a5d8a', fin:'#2e3c5e', belly:'#d8dde4', behaviour:'reverse' },
     { id:'angler',   name:'Anglerfish',     stars:3, depth:[0.68,0.92], size:52,  kg:[4,11],      value:260, power:0.95, stamina:78, speed:38,  freq:4,  body:'#3a3f52', fin:'#232736', belly:'#6a7085', behaviour:'lure' },
     { id:'squid',    name:'Giant Squid',    stars:4, depth:[0.60,0.90], size:96,  kg:[40,90],     value:720, power:1.6,  stamina:118,speed:92,  freq:3.2,body:'#9a4a52', fin:'#6e323a', belly:'#d9a0a0', behaviour:'dive' },
-    { id:'king',     name:'The Abyssal King',stars:5,depth:[0.55,0.85], size:190, kg:[210,320],   value:2400,power:2.1,  stamina:190,speed:118, freq:2.6,body:'#1d3d4f', fin:'#10242f', belly:'#7d968c', behaviour:'legend' }
+    { id:'king',     name:'The Abyssal King',stars:5,depth:[0.62,0.88], size:305, kg:[210,320],   value:2400,power:2.1,  stamina:190,speed:118, freq:2.6,body:'#122b3a', fin:'#081a26', belly:'#39525a', behaviour:'legend' }
   ];
   T.speciesById = function (id) {
     for (var i = 0; i < T.SPECIES.length; i++) if (T.SPECIES[i].id === id) return T.SPECIES[i];
@@ -27,12 +27,12 @@
   };
 
   T.UPGRADES = [
-    { id:'line',    icon:'anchor', name:'Reinforced Line', desc:'Max tension +25%',        note:'Hold bigger fish safely' },
-    { id:'sonar',   icon:'sonar',  name:'Echo Sonar',      desc:'Rare fish are tagged',    note:'See value before you cast' },
-    { id:'counter', icon:'weight', name:'Counterweight',   desc:'Perfect Counter +50%',   note:'Drain stamina in one pull' },
-    { id:'deep',    icon:'hook',   name:'Deep Hook',       desc:'Lure sinks 40% faster',   note:'Reach the dark water' },
-    { id:'bait',    icon:'bait',   name:'Lucky Bait',      desc:'Fish bite twice as fast', note:'Less waiting, more fighting' },
-    { id:'reel',    icon:'reel',   name:'Heavy Reel',      desc:'Reel +30%, tension +15%', note:'Power, at a price' }
+    { id:'line',    icon:'anchor', name:'Reinforced Line', desc:'Max tension +25%',        big:'+25% TENSION',    role:'FIGHT',   accent:'#C63D32', note:'Hold bigger fish safely' },
+    { id:'sonar',   icon:'sonar',  name:'Echo Sonar',      desc:'Rare fish are tagged',    big:'RARE TAGGED',     role:'EXPLORE', accent:'#287E83', note:'See value before you cast' },
+    { id:'counter', icon:'weight', name:'Counterweight',   desc:'Perfect Counter +50%',   big:'+50% COUNTER',    role:'FIGHT',   accent:'#B98A2E', note:'Drain stamina in one pull' },
+    { id:'deep',    icon:'hook',   name:'Deep Hook',       desc:'Lure sinks 40% faster',   big:'+40% SINK',       role:'EXPLORE', accent:'#123E51', note:'Reach the dark water' },
+    { id:'bait',    icon:'bait',   name:'Lucky Bait',      desc:'Fish bite twice as fast', big:'×2 BITE SPEED',   role:'CAPTURE', accent:'#D96C3C', note:'Less waiting, more fighting' },
+    { id:'reel',    icon:'reel',   name:'Heavy Reel',      desc:'Reel +30%, tension +15%', big:'+30% REEL',       role:'CAPTURE', accent:'#6E4F33', note:'Power, at a price' }
   ];
 
   // Deterministic RNG so a seed always builds the same sea.
