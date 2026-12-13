@@ -1,0 +1,71 @@
+// TIDELINE — progression: catch ledger (the shop log), upgrades, legendary, settlement.
+(function () {
+  'use strict';
+  var T = window.TIDELINE, G = T.G;
+
+  T.recordCatch = function (fish) {
+    G.caught++;
+    G.coins += fish.value;
+    G.dayWorth += fish.value;
+    G.sinceUpgrade++;
+    G.log.unshift({
+      name: fish.sp.name, kg: Math.round(fish.kg * 10) / 10,
+      value: fish.value, stars: fish.sp.stars
+    });
+    if (G.log.length > 7) G.log.pop();
+    T.save.recordCatch(fish);
+    if (fish.sp.id === 'king') G.legendaryCaught = true;
+  };
+
+  T.maybeSpawnLegendary = function () {
+    if (G.legendarySpawned) return;
+    if (G.caught >= 5 || G.timeLeft <= 75) {
+      G.legendarySpawned = true;
+      var king = T.spawnFish('king', 180, T.depthY(0.72));
+      king.dir = 1;
+      T.showBanner('SOMETHING VAST BELOW', 'The Abyssal King has entered the bay');
+      T.floater(king.x, king.y - 90, 'THE ABYSSAL KING', T.PAL.gold, 24);
+    }
+  };
+
+  T.offerUpgrades = function () {
+    var pool = T.UPGRADES.slice();
+    var offer = [];
+    while (offer.length < 3 && pool.length) {
+      var i = Math.floor(Math.random() * pool.length);
+      offer.push(pool.splice(i, 1)[0]);
+    }
+    G.upgradeOffer = offer;
+    G.phase = 'upgrade';
+  };
+
+  T.chooseUpgrade = function (index) {
+    var up = G.upgradeOffer[index];
+    if (!up) return;
+    G.upgrades[up.id] = (G.upgrades[up.id] || 0) + 1;
+    G.sinceUpgrade = 0;
+    G.upgradeOffer = [];
+    G.phase = 'fishing';
+    G.message = up.name + ' fitted. Back to the water.';
+    T.sound.upgrade();
+    T.showBanner(up.name.toUpperCase(), up.desc);
+  };
+
+  T.settlement = function () {
+    var earnings = G.dayWorth;
+    var rank = earnings >= 4200 ? 'S' : earnings >= 2600 ? 'A' : earnings >= 1500 ? 'B'
+      : earnings >= 800 ? 'C' : 'D';
+    return {
+      earnings: earnings, caught: G.caught, counters: G.counters,
+      collection: T.save.collectionCount(), totalSpecies: T.SPECIES.length,
+      rank: rank, legendary: G.legendaryCaught, best: Math.max(T.save.best, earnings)
+    };
+  };
+
+  T.endExpedition = function () {
+    G.phase = 'settlement';
+    G.hooked = null;
+    T.save.recordExpedition(G.dayWorth);
+    if (G.legendaryCaught) T.sound.catchFish(true);
+  };
+})();
