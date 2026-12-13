@@ -87,8 +87,13 @@
     G.floaters.push({ x: x, y: y, text: text, color: color || T.PAL.cream, size: size || 20, t: 0, life: 1.5 });
   };
 
-  T.showBanner = function (text, sub) {
-    G.banner = { text: text, sub: sub || '', t: 0, life: 1.6 };
+  // opts: {x, y, size} anchor a banner to the action (e.g. a counter at the
+  // fish) instead of shouting across the whole screen.
+  T.showBanner = function (text, sub, opts) {
+    opts = opts || {};
+    G.banner = { text: text, sub: sub || '', t: 0, life: 1.6,
+      x: opts.x == null ? null : opts.x, y: opts.y == null ? null : opts.y,
+      size: opts.size || 44 };
   };
 
   T.updateFeedback = function (dt) {
@@ -103,6 +108,7 @@
       if (p.t >= p.life) G.floaters.splice(i, 1);
     }
     if (G.banner) { G.banner.t += dt; if (G.banner.t >= G.banner.life) G.banner = null; }
+    G.counterFlash = Math.max(0, (G.counterFlash || 0) - dt);
     G.shake = Math.max(0, G.shake - dt * 26);
   };
 })();

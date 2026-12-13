@@ -148,9 +148,12 @@
         G.slowmo = 0.35; G.shake = Math.max(G.shake, 5);
         T.sound.counter();
         T.burst(f.x, f.y, T.PAL.gold, 26, 210, -40);
+        // The reward lands at the fish, sized to share the frame with the
+        // causality arrows — not a headline across the sky.
         T.showBanner('PERFECT COUNTER' + (G.combo > 1 ? ' ×' + G.combo : ''),
-          'Its own strength, turned against it');
-        T.floater(f.x, f.y - sp.size * 0.8, 'COUNTER!', T.PAL.gold, 28);
+          'Its own strength, turned against it',
+          { x: f.x - f.dashDir * 30, y: f.y - sp.size * 1.45, size: 30 });
+        G.counterFlash = 0.9; // keeps the force arrows up for the payoff beat
       }
     }
 
@@ -231,7 +234,12 @@
       stamina01: f.stamina / f.staminaMax,
       tension01: G.tension / cap,
       state: f.state,
-      currentAssist: inCounterCurrent
+      currentAssist: inCounterCurrent,
+      // For the causality arrows: which way the fish drives, which way the
+      // sea flows, which way the player is hauling.
+      dashDir: f.dashDir,
+      currentDir: current ? current.dir : 0,
+      pullX: input.pullX
     };
 
     if (G.tension >= cap) { T.snapLine(f); return; }

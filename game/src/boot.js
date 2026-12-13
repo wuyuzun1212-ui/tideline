@@ -20,10 +20,27 @@
       return;
     }
     if (G.phase === 'upgrade') {
-      if (input.pressed['1']) T.chooseUpgrade(0);
-      else if (input.pressed['2']) T.chooseUpgrade(1);
-      else if (input.pressed['3']) T.chooseUpgrade(2);
-      else if (input.pressed.pointer && T._upgradeCards) {
+      // Hover / arrow keys / 1-2-3 select; click or Enter fits it. The
+      // selected state is real UI, not a screenshot pose.
+      // Hover selects only while the pointer actually moves, so a parked
+      // mouse never fights the keyboard selection.
+      var pointerMoved = input.pointer.x !== T._lastPointerX || input.pointer.y !== T._lastPointerY;
+      T._lastPointerX = input.pointer.x; T._lastPointerY = input.pointer.y;
+      if (pointerMoved && T._upgradeCards) {
+        for (var h = 0; h < T._upgradeCards.length; h++) {
+          if (pointIn(input.pointer, T._upgradeCards[h])) G.upgradeSelected = h;
+        }
+      }
+      if (input.pressed['1']) G.upgradeSelected = 0;
+      else if (input.pressed['2']) G.upgradeSelected = 1;
+      else if (input.pressed['3']) G.upgradeSelected = 2;
+      else if (input.pressed.arrowleft || input.pressed.a) {
+        G.upgradeSelected = Math.max(0, G.upgradeSelected - 1);
+      } else if (input.pressed.arrowright || input.pressed.d) {
+        G.upgradeSelected = Math.min(G.upgradeOffer.length - 1, G.upgradeSelected + 1);
+      } else if (input.pressed.enter || input.pressed[' ']) {
+        T.chooseUpgrade(G.upgradeSelected);
+      } else if (input.pressed.pointer && T._upgradeCards) {
         for (var i = 0; i < T._upgradeCards.length; i++) {
           if (pointIn(input.pointer, T._upgradeCards[i])) { T.chooseUpgrade(i); break; }
         }

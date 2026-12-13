@@ -27,12 +27,12 @@
   };
 
   T.UPGRADES = [
-    { id:'line',    icon:'anchor', name:'Reinforced Line', desc:'Max tension +25%',        big:'+25% TENSION',    role:'FIGHT',   accent:'#C63D32', note:'Hold bigger fish safely' },
-    { id:'sonar',   icon:'sonar',  name:'Echo Sonar',      desc:'Rare fish are tagged',    big:'RARE TAGGED',     role:'EXPLORE', accent:'#287E83', note:'See value before you cast' },
-    { id:'counter', icon:'weight', name:'Counterweight',   desc:'Perfect Counter +50%',   big:'+50% COUNTER',    role:'FIGHT',   accent:'#B98A2E', note:'Drain stamina in one pull' },
-    { id:'deep',    icon:'hook',   name:'Deep Hook',       desc:'Lure sinks 40% faster',   big:'+40% SINK',       role:'EXPLORE', accent:'#123E51', note:'Reach the dark water' },
-    { id:'bait',    icon:'bait',   name:'Lucky Bait',      desc:'Fish bite twice as fast', big:'×2 BITE SPEED',   role:'CAPTURE', accent:'#D96C3C', note:'Less waiting, more fighting' },
-    { id:'reel',    icon:'reel',   name:'Heavy Reel',      desc:'Reel +30%, tension +15%', big:'+30% REEL',       role:'CAPTURE', accent:'#6E4F33', note:'Power, at a price' }
+    { id:'line',    icon:'anchor', name:'Reinforced Line', desc:'Survive 25% more line tension',        big:'+25% TENSION',    role:'FIGHT',   accent:'#C63D32', note:'Hold bigger fish safely' },
+    { id:'sonar',   icon:'sonar',  name:'Echo Sonar',      desc:'Rare fish show name, kg and $',    big:'RARE TAGGED',     role:'EXPLORE', accent:'#287E83', note:'See value before you cast' },
+    { id:'counter', icon:'weight', name:'Counterweight',   desc:'Perfect counters drain +50% stamina',   big:'+50% COUNTER',    role:'FIGHT',   accent:'#B98A2E', note:'Drain stamina in one pull' },
+    { id:'deep',    icon:'hook',   name:'Deep Hook',       desc:'Reach the deep fish 40% sooner',   big:'+40% SINK',       role:'EXPLORE', accent:'#123E51', note:'Reach the dark water' },
+    { id:'bait',    icon:'bait',   name:'Lucky Bait',      desc:'Fish commit to the lure ×2 faster', big:'×2 BITE SPEED',   role:'CAPTURE', accent:'#D96C3C', note:'Less waiting, more fighting' },
+    { id:'reel',    icon:'reel',   name:'Heavy Reel',      desc:'Reel 30% faster, +15% tension', big:'+30% REEL',       role:'CAPTURE', accent:'#6E4F33', note:'Power, at a price' }
   ];
 
   // Deterministic RNG so a seed always builds the same sea.
@@ -64,7 +64,9 @@
     sinceUpgrade: 0,
     legendarySpawned: false,
     legendaryCaught: false,
-    banner: null,             // {text, sub, t}
+    banner: null,             // {text, sub, t, x, y, size}
+    counterFlash: 0,          // seconds the counter force-arrows stay lit
+    upgradeSelected: 1,       // highlighted card on the upgrade screen
     shake: 0, slowmo: 0, freeze: 0,
     particles: [], floaters: [], bubbles: [], ripples: [],
     message: ''
@@ -121,7 +123,8 @@
     G.coins = 0; G.caught = 0; G.dayWorth = 0;
     G.log = []; G.upgrades = {}; G.upgradeOffer = []; G.sinceUpgrade = 0;
     G.legendarySpawned = false; G.legendaryCaught = false;
-    G.banner = null; G.shake = 0; G.slowmo = 0; G.freeze = 0;
+    G.banner = null; G.counterFlash = 0; G.upgradeSelected = 1;
+    G.shake = 0; G.slowmo = 0; G.freeze = 0;
     G.particles = []; G.floaters = []; G.ripples = [];
     G.message = 'Drag the lure to a fish. Choose your prey.';
     T.populateSea();

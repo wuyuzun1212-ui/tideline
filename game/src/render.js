@@ -263,6 +263,12 @@
     var size = sp.size * (f.drawScale || 1) *
       (f.hooked ? (sp.id === 'king' ? 1.12 : sp.stars >= 3 ? 1.55 : 1.3) : 1);
     var puffScale = 1 + (f.puff || 0) * 0.55;
+    // Before the hook, the King is only a silhouette in the deep — no
+    // markings, no glinting eye, nothing that gives the ending away.
+    var silhouette = sp.id === 'king' && !f.hooked && G.phase !== 'settlement';
+    var bodyCol = silhouette ? '#0b2231' : sp.body;
+    var finCol = silhouette ? '#06141f' : sp.fin;
+    var bellyCol = silhouette ? '#122e3d' : sp.belly;
     ctx.save();
     ctx.translate(f.x, f.y);
     var tilt = T.clamp(f.vy * 0.0016, -0.4, 0.4) * f.dir;
@@ -281,9 +287,9 @@
     };
 
     // Tail fin (squid gets tentacles instead).
-    ctx.fillStyle = sp.fin;
+    ctx.fillStyle = finCol;
     if (sp.id === 'squid') {
-      ctx.strokeStyle = sp.fin; ctx.lineWidth = size * 0.07; ctx.lineCap = 'round';
+      ctx.strokeStyle = finCol; ctx.lineWidth = size * 0.07; ctx.lineCap = 'round';
       for (var ti = -2; ti <= 2; ti++) {
         ctx.beginPath();
         ctx.moveTo(-size * 0.42, ti * size * 0.07);
@@ -319,7 +325,7 @@
         ctx.closePath(); ctx.fill();
       }
       if (sp.id === 'sword') { // the bill
-        ctx.fillStyle = sp.body;
+        ctx.fillStyle = bodyCol;
         ctx.beginPath();
         ctx.moveTo(size * 0.46, -2); ctx.lineTo(size * 1.05, -size * 0.015); ctx.lineTo(size * 0.46, 3);
         ctx.closePath(); ctx.fill();
@@ -328,7 +334,7 @@
 
     // Body: spine segments with wave offsets.
     var grad = ctx.createLinearGradient(0, -size * 0.3, 0, size * 0.3);
-    grad.addColorStop(0, sp.body); grad.addColorStop(0.62, mix(sp.body, sp.belly, 0.45)); grad.addColorStop(1, sp.belly);
+    grad.addColorStop(0, bodyCol); grad.addColorStop(0.62, mix(bodyCol, bellyCol, 0.45)); grad.addColorStop(1, bellyCol);
     ctx.fillStyle = grad;
     ctx.beginPath();
     var steps = 14, u, x;
@@ -373,7 +379,7 @@
         }
       }
     }
-    if (sp.id === 'king') {
+    if (sp.id === 'king' && !silhouette) {
       // Old scars and a pale lateral line — a veteran, not an ornament.
       ctx.strokeStyle = 'rgba(190,205,195,0.5)'; ctx.lineWidth = Math.max(2, size * 0.012);
       ctx.beginPath();
@@ -403,7 +409,7 @@
     ctx.restore();
 
     // Pectoral fin, gill, eye.
-    ctx.fillStyle = sp.fin;
+    ctx.fillStyle = finCol;
     ctx.beginPath();
     ctx.ellipse(size * 0.12, size * 0.13 + wave(0.36), size * 0.14, size * 0.06, 0.7 + Math.sin(f.phase) * 0.25, 0, 6.29);
     ctx.fill();
@@ -411,7 +417,11 @@
     ctx.beginPath();
     ctx.arc(size * 0.3, wave(0.18), halfH(0.18) * 0.92, -1.1, 1.1);
     ctx.stroke();
-    if (sp.id === 'king') {
+    if (sp.id === 'king' && silhouette) {
+      // Barely-there eye glint in the dark; the jaw stays a rumour.
+      ctx.fillStyle = 'rgba(201,150,46,0.35)';
+      ctx.beginPath(); ctx.arc(size * 0.37, -size * 0.08 + wave(0.1), size * 0.012, 0, 6.29); ctx.fill();
+    } else if (sp.id === 'king') {
       // One dark-gold eye under a heavy brow; a defined, underslung jaw.
       ctx.fillStyle = '#0a1a24';
       ctx.beginPath(); ctx.ellipse(size * 0.365, -size * 0.085 + wave(0.1), size * 0.045, size * 0.032, 0, 0, 6.29); ctx.fill();
@@ -444,7 +454,7 @@
 
     if (sp.id === 'angler') { // the lure light
       var glow = 0.65 + Math.sin(t * 3.2 + f.phase) * 0.35;
-      ctx.strokeStyle = sp.fin; ctx.lineWidth = 2.4;
+      ctx.strokeStyle = finCol; ctx.lineWidth = 2.4;
       ctx.beginPath();
       ctx.moveTo(size * 0.34, -halfH(0.12));
       ctx.quadraticCurveTo(size * 0.52, -size * 0.42, size * 0.66, -size * 0.3);
@@ -585,28 +595,75 @@
     ctx.quadraticCurveTo(mx, my + sag, target.x, target.y);
     ctx.stroke();
 
-    // Borrowed current made visible: flow trails bend around the hooked fish.
+    // Borrowed current made visible as causality in one frame: the fish
+    // drives one way (gold chevrons), the sea and the player's haul drive
+    // back (seafoam chevrons), and both arrowheads meet at the fish.
     if (G.phase === 'fight' && G.hooked && G.fight && G.fight.currentAssist) {
       var cur = T.currentAt(G.hooked.x, G.hooked.y);
+      var hf = G.hooked;
       if (cur) {
-        ctx.strokeStyle = 'rgba(131,201,181,0.85)'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+        ctx.lineCap = 'round';
+        // Flow trails bend around the fish, arrowheads pointing with the sea.
+        ctx.strokeStyle = 'rgba(131,201,181,0.8)'; ctx.lineWidth = 3;
         for (var fl = -2; fl <= 2; fl++) {
-          var fy2 = G.hooked.y + fl * 26;
+          var fy2 = hf.y + fl * 26;
           var bendY = fy2 + (fl === 0 ? -34 : fl * 10);
           ctx.beginPath();
-          ctx.moveTo(G.hooked.x - cur.dir * 190, fy2);
-          ctx.quadraticCurveTo(G.hooked.x - cur.dir * 40, bendY, G.hooked.x + cur.dir * 170, fy2 + fl * 4);
+          ctx.moveTo(hf.x - cur.dir * 210, fy2);
+          ctx.quadraticCurveTo(hf.x - cur.dir * 40, bendY, hf.x + cur.dir * 180, fy2 + fl * 4);
           ctx.stroke();
-          var ax = G.hooked.x + cur.dir * 170;
+          var ax = hf.x + cur.dir * 180;
           ctx.beginPath();
-          ctx.moveTo(ax, fy2 + fl * 4 - 7); ctx.lineTo(ax + cur.dir * 14, fy2 + fl * 4); ctx.lineTo(ax, fy2 + fl * 4 + 7);
+          ctx.moveTo(ax, fy2 + fl * 4 - 8); ctx.lineTo(ax + cur.dir * 16, fy2 + fl * 4); ctx.lineTo(ax, fy2 + fl * 4 + 8);
           ctx.stroke();
+        }
+        var driving = hf.state === 'dash' || hf.state === 'telegraph' || G.counterFlash > 0;
+        if (driving) {
+          var dashDir = G.fight.dashDir || hf.dir;
+          var pullDir = Math.abs(G.fight.pullX || 0) > 0.2 ? Math.sign(G.fight.pullX) : cur.dir;
+          // Gold: its dash, tail to head, arrowheads driving into the fish.
+          ctx.strokeStyle = 'rgba(233,190,89,0.95)'; ctx.lineWidth = 4.4;
+          for (var dc = 0; dc < 3; dc++) {
+            var dxp = hf.x - dashDir * (hf.sp.size * 0.62 + dc * 34);
+            var dyp = hf.y + (dc - 1) * 30;
+            ctx.beginPath();
+            ctx.moveTo(dxp - dashDir * 16, dyp - 15);
+            ctx.lineTo(dxp + dashDir * 6, dyp);
+            ctx.lineTo(dxp - dashDir * 16, dyp + 15);
+            ctx.stroke();
+          }
+          // Seafoam: your counter-pull riding the current, head-on into it.
+          ctx.strokeStyle = 'rgba(170,232,214,0.98)'; ctx.lineWidth = 5.2;
+          for (var pc = 0; pc < 3; pc++) {
+            var pxp = hf.x - pullDir * (hf.sp.size * 0.72 + pc * 34);
+            var pyp = hf.y - 40 + (pc - 1) * 26;
+            ctx.beginPath();
+            ctx.moveTo(pxp - pullDir * 16, pyp - 15);
+            ctx.lineTo(pxp + pullDir * 6, pyp);
+            ctx.lineTo(pxp - pullDir * 16, pyp + 15);
+            ctx.stroke();
+          }
+          // Tiny labels so the collision reads without a manual.
+          ctx.font = '700 12.5px Georgia, serif'; ctx.textAlign = 'center';
+          ctx.fillStyle = 'rgba(9,31,45,0.55)';
+          ctx.fillText('ITS DASH', hf.x - dashDir * (hf.sp.size * 0.62 + 34) + 1, hf.y + 58);
+          ctx.fillText('YOUR PULL + CURRENT', hf.x - pullDir * (hf.sp.size * 0.72 + 34) + 1, hf.y - 83);
+          ctx.fillStyle = PAL.gold;
+          ctx.fillText('ITS DASH', hf.x - dashDir * (hf.sp.size * 0.62 + 34), hf.y + 57);
+          ctx.fillStyle = PAL.seafoam;
+          ctx.fillText('YOUR PULL + CURRENT', hf.x - pullDir * (hf.sp.size * 0.72 + 34), hf.y - 84);
         }
       }
     }
 
     if (G.phase === 'fishing') {
-      // Lure: brass spoon with a feather, pulsing interest ring.
+      // Lure: brass spoon with a feather, pulsing interest ring, warm halo
+      // so the eye lands on the hook before anything else.
+      var halo = ctx.createRadialGradient(G.lure.x, G.lure.y, 2, G.lure.x, G.lure.y, 54);
+      halo.addColorStop(0, 'rgba(255,236,170,0.55)');
+      halo.addColorStop(1, 'rgba(255,236,170,0)');
+      ctx.fillStyle = halo;
+      ctx.beginPath(); ctx.arc(G.lure.x, G.lure.y, 54, 0, 6.29); ctx.fill();
       ctx.save();
       ctx.translate(G.lure.x, G.lure.y);
       ctx.rotate(Math.sin(t * 5) * 0.4);
@@ -673,6 +730,18 @@
     drawBoat(ctx, t);
     drawLine(ctx, t);
     drawSurface(ctx, t);
+    // First glance belongs to the hook: while choosing prey, light pools
+    // between lure and target and the rest of the sea falls a shade darker.
+    if (G.phase === 'fishing') {
+      var fx2 = G.lure.target ? (G.lure.x + G.lure.target.x) / 2 : G.lure.x;
+      var fy3 = G.lure.target ? (G.lure.y + G.lure.target.y) / 2 : G.lure.y;
+      var focus = ctx.createRadialGradient(fx2, fy3, 30, fx2, fy3, 430);
+      focus.addColorStop(0, 'rgba(255,238,190,0.20)');
+      focus.addColorStop(0.45, 'rgba(255,238,190,0.05)');
+      focus.addColorStop(1, 'rgba(4,18,28,0.30)');
+      ctx.fillStyle = focus;
+      ctx.fillRect(0, T.SURFACE, T.W, T.H - T.SURFACE);
+    }
     // Particles.
     for (var pi = 0; pi < G.particles.length; pi++) {
       var p = G.particles[pi];

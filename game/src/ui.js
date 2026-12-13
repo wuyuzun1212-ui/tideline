@@ -122,10 +122,12 @@
   }
 
   function drawTags(ctx) {
-    // Tag the lure's target, the legendary, and (with sonar) every rare fish.
+    // Tag only what the player is choosing between: the lure's target, and
+    // (with sonar) rare fish. The King is never tagged — no name, weight or
+    // price spoils the ending; it stays a deep-water silhouette until hooked.
     var tagged = {};
     function tag(f) {
-      if (!f || tagged[f.sp.id + Math.round(f.x)]) return;
+      if (!f || f.sp.id === 'king' || tagged[f.sp.id + Math.round(f.x)]) return;
       tagged[f.sp.id + Math.round(f.x)] = true;
       var x = T.clamp(f.x - 70, 250, T.W - 250);
       var y = T.clamp(f.y - f.sp.size * 0.62 - 58, T.SURFACE + 8, T.H - 130);
@@ -137,8 +139,7 @@
       tag(G.lure.target);
       for (var i = 0; i < G.fishes.length; i++) {
         var f = G.fishes[i];
-        if (f.sp.id === 'king') tag(f);
-        else if (T.hasUpgrade('sonar') && f.sp.stars >= 3) tag(f);
+        if (T.hasUpgrade('sonar') && f.sp.stars >= 3) tag(f);
       }
     }
   }
@@ -200,8 +201,10 @@
       Math.round(fight.stamina01 * 100) + '%');
     bar(T.H - 66, 'DISTANCE', T.clamp(fight.distance / 60, 0, 1), PAL.apricot,
       fight.distance.toFixed(1) + ' m');
+    // Deliberately the smaller voice: the counter banner at the fish is the
+    // headline, this readout just keeps the player honest.
     ctx.fillStyle = fight.tension01 > 0.75 ? '#e88a76' : PAL.cream;
-    ctx.font = '700 21px Georgia, serif';
+    ctx.font = '700 16px Georgia, serif';
     ctx.fillText('TENSION ' + Math.round(fight.tension01 * 100) + '%' +
       (fight.tension01 > 0.75 ? ' RELEASE!' : ''), gx, T.H - 26);
     if (fight.currentAssist) {
@@ -222,19 +225,21 @@
     var b = G.banner;
     var alpha = b.t < 0.15 ? b.t / 0.15 : b.t > b.life - 0.35 ? (b.life - b.t) / 0.35 : 1;
     var scale = 1 + Math.max(0, 0.25 - b.t) * 0.9;
+    var bx = b.x == null ? T.W / 2 : T.clamp(b.x, 240, T.W - 240);
+    var by = b.y == null ? 238 : T.clamp(b.y, T.SURFACE + 44, T.H - 190);
     ctx.save();
     ctx.globalAlpha = T.clamp(alpha, 0, 1);
-    ctx.translate(T.W / 2, 238); ctx.scale(scale, scale);
+    ctx.translate(bx, by); ctx.scale(scale, scale);
     ctx.textAlign = 'center';
-    ctx.font = '700 44px Georgia, serif';
+    ctx.font = '700 ' + (b.size || 44) + 'px Georgia, serif';
     ctx.fillStyle = 'rgba(9,31,45,0.55)';
     ctx.fillText(b.text, 2, 3);
     ctx.fillStyle = PAL.gold;
     ctx.fillText(b.text, 0, 0);
     if (b.sub) {
-      ctx.font = 'italic 600 17px Georgia, serif';
+      ctx.font = 'italic 600 ' + Math.round((b.size || 44) * 0.42) + 'px Georgia, serif';
       ctx.fillStyle = PAL.cream;
-      ctx.fillText(b.sub, 0, 30);
+      ctx.fillText(b.sub, 0, Math.round((b.size || 44) * 0.72));
     }
     ctx.restore();
   }
@@ -298,7 +303,7 @@
     ctx.fillText('CHOOSE YOUR UPGRADE', T.W / 2, 150);
     ctx.font = 'italic 600 16px Georgia, serif';
     ctx.fillStyle = 'rgba(244,232,200,0.8)';
-    ctx.fillText('The harbour chandler offers three fittings — pick one (click or 1/2/3)', T.W / 2, 180);
+    ctx.fillText('Pick one fitting — it changes how you fight', T.W / 2, 180);
 
     var cardW = 280, cardH = 356, gap = 34;
     var totalW = cardW * 3 + gap * 2;
@@ -307,15 +312,22 @@
     for (var i = 0; i < G.upgradeOffer.length; i++) {
       var up = G.upgradeOffer[i];
       var x = x0 + i * (cardW + gap);
-      var lift = Math.sin(t * 2 + i * 1.4) * 3 - (i === 1 ? 8 : 0);
-      var tilt = (i - 1) * 0.012;
+      var selected = i === G.upgradeSelected;
+      var lift = Math.sin(t * 2 + i * 1.4) * 3 - (selected ? 16 : 0);
+      var tilt = selected ? 0 : (i - 1) * 0.012;
       T._upgradeCards.push({ x: x, y: y0, w: cardW, h: cardH });
       ctx.save();
+      if (!selected) ctx.globalAlpha = 0.82; // the choice stands forward
       ctx.translate(x + cardW / 2, y0 + lift + cardH / 2); ctx.rotate(tilt);
+      if (selected) ctx.scale(1.045, 1.045);
       ctx.translate(-cardW / 2, -cardH / 2);
+      if (selected) { // warm halo behind the chosen fitting
+        ctx.fillStyle = 'rgba(233,190,89,0.35)';
+        ctx.beginPath(); ctx.roundRect(-12, -12, cardW + 24, cardH + 24, 20); ctx.fill();
+      }
       // Harbour-catalogue card: accent band per role, big drawn fitting.
       ctx.fillStyle = '#f1e5c6';
-      ctx.strokeStyle = up.accent; ctx.lineWidth = 3.4;
+      ctx.strokeStyle = selected ? PAL.gold : up.accent; ctx.lineWidth = selected ? 5.5 : 3.4;
       ctx.beginPath(); ctx.roundRect(0, 0, cardW, cardH, 14); ctx.fill(); ctx.stroke();
       ctx.fillStyle = up.accent;
       ctx.beginPath(); ctx.roundRect(0, 0, cardW, 44, [14, 14, 0, 0]); ctx.fill();
@@ -331,9 +343,18 @@
       ctx.fillText(up.name, cardW / 2, 222);
       ctx.fillStyle = up.accent; ctx.font = '700 27px Georgia, serif';
       ctx.fillText(up.big, cardW / 2, 260);
-      ctx.fillStyle = 'rgba(9,31,45,0.72)'; ctx.font = 'italic 15.5px Georgia, serif';
-      ctx.fillText(up.desc, cardW / 2, 290);
-      ctx.fillText(up.note, cardW / 2, 314);
+      // One concrete line: exactly what changes in the next fight.
+      ctx.fillStyle = 'rgba(9,31,45,0.78)'; ctx.font = 'italic 600 14.5px Georgia, serif';
+      ctx.fillText(up.desc, cardW / 2, 296);
+      if (selected) {
+        ctx.save();
+        ctx.translate(cardW / 2, 330); ctx.rotate(-0.05);
+        ctx.strokeStyle = PAL.brick; ctx.lineWidth = 2.6;
+        ctx.beginPath(); ctx.roundRect(-72, -17, 144, 34, 6); ctx.stroke();
+        ctx.fillStyle = PAL.brick; ctx.font = '700 16px Georgia, serif'; ctx.textAlign = 'center';
+        ctx.fillText('✓ SELECTED', 0, 6);
+        ctx.restore();
+      }
       var owned = G.upgrades[up.id] || 0;
       if (owned) {
         ctx.save();

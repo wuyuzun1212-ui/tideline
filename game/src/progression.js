@@ -23,8 +23,8 @@
       G.legendarySpawned = true;
       var king = T.spawnFish('king', 300, T.depthY(0.80));
       king.dir = 1;
-      T.showBanner('SOMETHING VAST BELOW', 'The Abyssal King has entered the bay');
-      T.floater(king.x, king.y - 90, 'THE ABYSSAL KING', T.PAL.gold, 24);
+      // No name, weight or price yet — the reveal is saved for the hook.
+      T.showBanner('SOMETHING VAST BELOW', 'A shadow longer than the boat circles the deep');
     }
   };
 
@@ -36,6 +36,7 @@
       offer.push(pool.splice(i, 1)[0]);
     }
     G.upgradeOffer = offer;
+    G.upgradeSelected = 1;
     G.banner = null; G.floaters = []; // clean state switch: no fight residue
     G.phase = 'upgrade';
   };
