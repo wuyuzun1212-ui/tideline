@@ -38,6 +38,7 @@
     for (var i = 0; i < G.fishes.length; i++) {
       var f = G.fishes[i];
       if (f.hooked) continue;
+      if (f.sp.id === 'king' && !G.legendarySpawned) continue; // a rumour, not yet prey
       var d = Math.hypot(f.x - lure.x, f.y - lure.y);
       var radius = 46 + f.sp.size * 0.55;
       if (d < radius && d < bestD) { best = f; bestD = d; }
@@ -66,7 +67,7 @@
     G.tension = 18;
     G.combo = 0;
     G.lure.target = null; G.lure.interest = 0;
-    G.message = 'HOLD to reel · DRAG / arrows to pull · release to give line';
+    G.message = 'HOLD to reel · arrows pull · release to give line';
     T.sound.bite();
     T.burst(fish.x, fish.y, '#eef3df', 16, 130, -80);
     T.floater(fish.x, fish.y - fish.sp.size * 0.7, fish.sp.name.toUpperCase() + ' ON!', T.PAL.cream, 22);
@@ -148,11 +149,10 @@
         G.slowmo = 0.35; G.shake = Math.max(G.shake, 5);
         T.sound.counter();
         T.burst(f.x, f.y, T.PAL.gold, 26, 210, -40);
-        // The reward lands at the fish, sized to share the frame with the
-        // causality arrows — not a headline across the sky.
-        T.showBanner('PERFECT COUNTER' + (G.combo > 1 ? ' ×' + G.combo : ''),
-          'Its own strength, turned against it',
-          { x: f.x - f.dashDir * 30, y: f.y - sp.size * 1.45, size: 30 });
+        // The reward hugs the fish's flank, small enough that the animal
+        // stays the headline and the tension gauge keeps the alarm.
+        T.showBanner('PERFECT COUNTER' + (G.combo > 1 ? ' ×' + G.combo : ''), '',
+          { x: f.x, y: f.y + sp.size * 0.72, size: 20 });
         G.counterFlash = 0.9; // keeps the force arrows up for the payoff beat
       }
     }
@@ -169,11 +169,14 @@
     if (current) {
       fx += current.dir * 120 * current.strength;
       if (f.state === 'dash' && Math.sign(f.dashDir) !== current.dir) inCounterCurrent = true;
+      // The counter window: the fish's own momentum still drives it
+      // against the flow, so the borrowed current keeps draining it.
+      if (G.counterFlash > 0 && Math.sign(f.dashDir) !== current.dir) inCounterCurrent = true;
       if (input.pullX !== 0 && Math.sign(input.pullX) === current.dir && f.state !== 'rest') inCounterCurrent = true;
       if (inCounterCurrent) {
         // The assist is real: counter-current drain runs at 1.5x the base rate.
         f.stamina = Math.max(0, f.stamina - 7.5 * 1.5 * current.strength * dt);
-        if (Math.random() < dt * 1.1) T.floater(f.x, f.y - sp.size * 0.95, 'CURRENT ASSIST ×1.5', T.PAL.seafoam, 16);
+        // The assist label rides the current band in render.js.
       }
     }
 

@@ -141,7 +141,7 @@
       }
       ctx.fillStyle = 'rgba(244,232,200,0.62)';
       ctx.font = '600 11px Georgia, serif';
-      if (c.dir > 0) { ctx.textAlign = 'left'; ctx.fillText(c.label + '  →', 252, y0 + 17); }
+      if (c.dir > 0) { ctx.textAlign = 'left'; ctx.fillText(c.label + '  →', 452, y0 + 17); }
       else { ctx.textAlign = 'right'; ctx.fillText('←  ' + c.label, T.W - 64, y0 + 17); }
     }
 
@@ -260,8 +260,10 @@
   // Fish with a travelling body wave: head leads, tail follows.
   T.drawFish = function (ctx, f, t) {
     var sp = f.sp;
+    // A hooked great fish is the frame's largest shape — the fight is
+    // about this animal, not the arrows and labels around it.
     var size = sp.size * (f.drawScale || 1) *
-      (f.hooked ? (sp.id === 'king' ? 1.12 : sp.stars >= 3 ? 1.55 : 1.3) : 1);
+      (f.hooked ? (sp.id === 'king' ? 1.12 : sp.stars >= 4 ? 1.92 : sp.stars >= 3 ? 1.6 : 1.3) : 1);
     var puffScale = 1 + (f.puff || 0) * 0.55;
     // Before the hook, the King is only a silhouette in the deep — no
     // markings, no glinting eye, nothing that gives the ending away.
@@ -485,14 +487,17 @@
     }
   };
 
-  function drawBoat(ctx, t) {
+  T.drawBoat = function (ctx, t) {
     var bob = Math.sin(t * 1.4) * 4;
     var fighting = G.phase === 'fight' && G.hooked;
     var tension01 = fighting && G.fight ? G.fight.tension01 : 0;
-    // In a fight the hull heels 6-8 degrees toward the fish's pull.
+    // In a fight the hull heels toward the fish's pull; beside a
+    // breaching legend it heels toward the displaced water.
     var heel = fighting
       ? T.clamp((G.hooked.x - G.boatX) / 900, -1, 1) * (0.07 + tension01 * 0.07)
-      : Math.sin(t * 1.1) * 0.022;
+      : (G.phase === 'settlement' && G.legendaryCaught)
+        ? -0.075 + Math.sin(t * 1.7) * 0.018
+        : Math.sin(t * 1.1) * 0.022;
     // Foam wake astern.
     ctx.fillStyle = 'rgba(244,232,200,0.5)';
     for (var wi = 0; wi < 7; wi++) {
@@ -595,63 +600,74 @@
     ctx.quadraticCurveTo(mx, my + sag, target.x, target.y);
     ctx.stroke();
 
-    // Borrowed current made visible as causality in one frame: the fish
-    // drives one way (gold chevrons), the sea and the player's haul drive
-    // back (seafoam chevrons), and both arrowheads meet at the fish.
+    // Borrowed current as two ribbons, not an arrow wall: a gold dash
+    // wake streaming off the tail in the fish's drive direction, and one
+    // broad cyan current band flowing the other way beside the line.
+    // The fish stays the largest shape; the water explains the counter.
     if (G.phase === 'fight' && G.hooked && G.fight && G.fight.currentAssist) {
       var cur = T.currentAt(G.hooked.x, G.hooked.y);
       var hf = G.hooked;
       if (cur) {
+        var driving = hf.state === 'dash' || hf.state === 'telegraph' || G.counterFlash > 0;
+        var dashDir = G.fight.dashDir || hf.dir;
+        var bodyLen = hf.sp.size * (hf.sp.stars >= 4 ? 1.92 : 1.6);
         ctx.lineCap = 'round';
-        // Flow trails bend around the fish, arrowheads pointing with the sea.
-        ctx.strokeStyle = 'rgba(131,201,181,0.8)'; ctx.lineWidth = 3;
-        for (var fl = -2; fl <= 2; fl++) {
-          var fy2 = hf.y + fl * 26;
-          var bendY = fy2 + (fl === 0 ? -34 : fl * 10);
+        // Cyan band: the sea flowing with the player's haul, above the
+        // fish where the line enters the water. Tapered ends, three
+        // short streaks inside showing the flow direction.
+        var bandY = hf.y - bodyLen * 0.55;
+        var bandHalf = bodyLen * 1.55;
+        var bandGrad = ctx.createLinearGradient(hf.x - cur.dir * bandHalf, 0, hf.x + cur.dir * bandHalf, 0);
+        bandGrad.addColorStop(0, 'rgba(46,150,160,0)');
+        bandGrad.addColorStop(0.35, 'rgba(46,150,160,0.55)');
+        bandGrad.addColorStop(0.8, 'rgba(90,190,195,0.68)');
+        bandGrad.addColorStop(1, 'rgba(90,190,195,0)');
+        ctx.fillStyle = bandGrad;
+        ctx.beginPath();
+        ctx.moveTo(hf.x - bandHalf, bandY);
+        ctx.quadraticCurveTo(hf.x, bandY - 27, hf.x + bandHalf, bandY - 4);
+        ctx.quadraticCurveTo(hf.x, bandY + 20, hf.x - bandHalf, bandY);
+        ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = 'rgba(205,246,232,0.95)'; ctx.lineWidth = 3.6;
+        for (var fs = 0; fs < 3; fs++) {
+          var fx3 = hf.x + cur.dir * (bodyLen * 0.95 - fs * bodyLen * 0.62);
+          var fy4 = bandY - 6 + fs * 7;
           ctx.beginPath();
-          ctx.moveTo(hf.x - cur.dir * 210, fy2);
-          ctx.quadraticCurveTo(hf.x - cur.dir * 40, bendY, hf.x + cur.dir * 180, fy2 + fl * 4);
-          ctx.stroke();
-          var ax = hf.x + cur.dir * 180;
-          ctx.beginPath();
-          ctx.moveTo(ax, fy2 + fl * 4 - 8); ctx.lineTo(ax + cur.dir * 16, fy2 + fl * 4); ctx.lineTo(ax, fy2 + fl * 4 + 8);
+          ctx.moveTo(fx3 - cur.dir * 34, fy4);
+          ctx.lineTo(fx3 + cur.dir * 30, fy4);
+          ctx.lineTo(fx3 + cur.dir * 16, fy4 - 7);
+          ctx.moveTo(fx3 + cur.dir * 30, fy4);
+          ctx.lineTo(fx3 + cur.dir * 16, fy4 + 7);
           ctx.stroke();
         }
-        var driving = hf.state === 'dash' || hf.state === 'telegraph' || G.counterFlash > 0;
+        ctx.font = '700 14px Georgia, serif'; ctx.textAlign = 'center';
+        var seaLabel = 'THE SEA PULLS WITH YOU \u00d71.5';
+        var seaW = ctx.measureText(seaLabel).width + 26;
+        ctx.fillStyle = 'rgba(9,31,45,0.62)';
+        ctx.beginPath(); ctx.roundRect(hf.x - seaW / 2, bandY - 46, seaW, 25, 8); ctx.fill();
+        ctx.fillStyle = PAL.seafoam;
+        ctx.fillText(seaLabel, hf.x, bandY - 28);
         if (driving) {
-          var dashDir = G.fight.dashDir || hf.dir;
-          var pullDir = Math.abs(G.fight.pullX || 0) > 0.2 ? Math.sign(G.fight.pullX) : cur.dir;
-          // Gold: its dash, tail to head, arrowheads driving into the fish.
-          ctx.strokeStyle = 'rgba(233,190,89,0.95)'; ctx.lineWidth = 4.4;
-          for (var dc = 0; dc < 3; dc++) {
-            var dxp = hf.x - dashDir * (hf.sp.size * 0.62 + dc * 34);
-            var dyp = hf.y + (dc - 1) * 30;
+          // Gold wake: one main tapered streak and two satellites,
+          // streaming off the tail opposite the drive, tips pointing
+          // back into the fish — its own strength, spent.
+          var tailX = hf.x - dashDir * bodyLen * 0.78;
+          var wakeGrad = ctx.createLinearGradient(tailX, 0, tailX - dashDir * bodyLen * 1.5, 0);
+          wakeGrad.addColorStop(0, 'rgba(233,190,89,0.62)');
+          wakeGrad.addColorStop(1, 'rgba(233,190,89,0)');
+          ctx.fillStyle = wakeGrad;
+          var streaks = [[0, 7.5, 1.08], [-24, 3.6, 0.78], [24, 3.6, 0.78]];
+          for (var ws = 0; ws < streaks.length; ws++) {
+            var sy3 = hf.y + streaks[ws][0], sh3 = streaks[ws][1];
+            var sl3 = bodyLen * streaks[ws][2];
             ctx.beginPath();
-            ctx.moveTo(dxp - dashDir * 16, dyp - 15);
-            ctx.lineTo(dxp + dashDir * 6, dyp);
-            ctx.lineTo(dxp - dashDir * 16, dyp + 15);
-            ctx.stroke();
+            ctx.moveTo(tailX, sy3 - sh3);
+            ctx.quadraticCurveTo(tailX - dashDir * sl3 * 0.55, sy3 - sh3 * 0.55,
+              tailX - dashDir * sl3, sy3);
+            ctx.quadraticCurveTo(tailX - dashDir * sl3 * 0.55, sy3 + sh3 * 0.55,
+              tailX, sy3 + sh3);
+            ctx.closePath(); ctx.fill();
           }
-          // Seafoam: your counter-pull riding the current, head-on into it.
-          ctx.strokeStyle = 'rgba(170,232,214,0.98)'; ctx.lineWidth = 5.2;
-          for (var pc = 0; pc < 3; pc++) {
-            var pxp = hf.x - pullDir * (hf.sp.size * 0.72 + pc * 34);
-            var pyp = hf.y - 40 + (pc - 1) * 26;
-            ctx.beginPath();
-            ctx.moveTo(pxp - pullDir * 16, pyp - 15);
-            ctx.lineTo(pxp + pullDir * 6, pyp);
-            ctx.lineTo(pxp - pullDir * 16, pyp + 15);
-            ctx.stroke();
-          }
-          // Tiny labels so the collision reads without a manual.
-          ctx.font = '700 12.5px Georgia, serif'; ctx.textAlign = 'center';
-          ctx.fillStyle = 'rgba(9,31,45,0.55)';
-          ctx.fillText('ITS DASH', hf.x - dashDir * (hf.sp.size * 0.62 + 34) + 1, hf.y + 58);
-          ctx.fillText('YOUR PULL + CURRENT', hf.x - pullDir * (hf.sp.size * 0.72 + 34) + 1, hf.y - 83);
-          ctx.fillStyle = PAL.gold;
-          ctx.fillText('ITS DASH', hf.x - dashDir * (hf.sp.size * 0.62 + 34), hf.y + 57);
-          ctx.fillStyle = PAL.seafoam;
-          ctx.fillText('YOUR PULL + CURRENT', hf.x - pullDir * (hf.sp.size * 0.72 + 34), hf.y - 84);
         }
       }
     }
@@ -713,7 +729,7 @@
     }
     // Fight camera: push in slightly toward the struggle. UI stays unscaled.
     if (G.phase === 'fight' && G.hooked) {
-      var zoom = 1.07;
+      var zoom = 1.04;
       var cx = T.clamp((G.boatX + G.hooked.x) / 2, 420, 860);
       var cy = T.clamp((T.SURFACE + G.hooked.y) / 2, 290, 425);
       ctx.translate(cx, cy); ctx.scale(zoom, zoom); ctx.translate(-cx, -cy);
@@ -727,7 +743,7 @@
       if (G.phase === 'settlement' && G.legendaryCaught && sorted[i].sp.id === 'king') continue;
       T.drawFish(ctx, sorted[i], t);
     }
-    drawBoat(ctx, t);
+    T.drawBoat(ctx, t);
     drawLine(ctx, t);
     drawSurface(ctx, t);
     // First glance belongs to the hook: while choosing prey, light pools

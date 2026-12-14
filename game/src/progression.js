@@ -21,8 +21,11 @@
     if (G.legendarySpawned) return;
     if (G.caught >= 5 || G.timeLeft <= 75) {
       G.legendarySpawned = true;
-      var king = T.spawnFish('king', 300, T.depthY(0.80));
-      king.dir = 1;
+      var king = null;
+      for (var i = 0; i < G.fishes.length; i++) {
+        if (G.fishes[i].sp.id === 'king') king = G.fishes[i];
+      }
+      if (!king) { king = T.spawnFish('king', 300, T.depthY(0.80)); king.dir = 1; }
       // No name, weight or price yet — the reveal is saved for the hook.
       T.showBanner('SOMETHING VAST BELOW', 'A shadow longer than the boat circles the deep');
     }
