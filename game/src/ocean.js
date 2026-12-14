@@ -7,7 +7,7 @@
   // sea does your work: its stamina drains while it fights the current.
   T.currents = [
     { y0: 0.30, y1: 0.46, dir: 1,  strength: 1.0, label: 'WARM CURRENT' },
-    { y0: 0.62, y1: 0.80, dir: -1, strength: 1.35, label: 'COLD CURRENT' }
+    { y0: 0.56, y1: 0.78, dir: -1, strength: 1.35, label: 'COLD CURRENT' }
   ];
 
   T.currentAt = function (x, y) {

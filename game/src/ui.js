@@ -178,6 +178,11 @@
     ctx.beginPath(); ctx.arc(0, 0, 6, 0, 6.29); ctx.fill();
     ctx.fillStyle = '#5a4632'; ctx.font = '700 10px Georgia, serif'; ctx.textAlign = 'center';
     ctx.fillText('LINE TENSION', 0, 30);
+    if (fight.tension01 > 0.75) { // the instrument itself alarms
+      ctx.strokeStyle = 'rgba(224,85,69,' + (0.65 + Math.sin(t * 9) * 0.3) + ')';
+      ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.arc(0, 0, r + 5, 0, 6.29); ctx.stroke();
+    }
     ctx.restore();
 
     var gx = cx - 108, gw = 356;
@@ -201,23 +206,13 @@
       Math.round(fight.stamina01 * 100) + '%');
     bar(T.H - 66, 'DISTANCE', T.clamp(fight.distance / 60, 0, 1), PAL.apricot,
       fight.distance.toFixed(1) + ' m');
-    // Deliberately the smaller voice: the counter banner at the fish is the
-    // headline, this readout just keeps the player honest.
-    ctx.fillStyle = fight.tension01 > 0.75 ? '#e88a76' : PAL.cream;
-    ctx.font = '700 16px Georgia, serif';
+    // The one alarm in the panel: after a counter the fish is beaten
+    // but the line is not safe, and this readout says so in red.
+    var danger = fight.tension01 > 0.75;
+    ctx.fillStyle = danger ? '#ff7a5c' : PAL.cream;
+    ctx.font = '700 ' + (danger ? 25 : 17) + 'px Georgia, serif';
     ctx.fillText('TENSION ' + Math.round(fight.tension01 * 100) + '%' +
-      (fight.tension01 > 0.75 ? ' RELEASE!' : ''), gx, T.H - 26);
-    if (fight.currentAssist) {
-      // Pill riding above the gauge panel, clear of every readout.
-      ctx.font = '700 16px Georgia, serif';
-      var assistText = 'CURRENT ASSIST ×1.5';
-      var assistW = ctx.measureText(assistText).width + 32;
-      panel(ctx, gx + gw - assistW, T.H - 196, assistW, 32, 0.82);
-      ctx.textAlign = 'center';
-      ctx.fillStyle = PAL.seafoam;
-      ctx.fillText(assistText, gx + gw - assistW / 2, T.H - 175);
-      ctx.textAlign = 'left';
-    }
+      (danger ? ' \u2014 RELEASE!' : ''), gx, T.H - 24);
   }
 
   function drawBanner(ctx) {
@@ -226,12 +221,20 @@
     var alpha = b.t < 0.15 ? b.t / 0.15 : b.t > b.life - 0.35 ? (b.life - b.t) / 0.35 : 1;
     var scale = 1 + Math.max(0, 0.25 - b.t) * 0.9;
     var bx = b.x == null ? T.W / 2 : T.clamp(b.x, 240, T.W - 240);
-    var by = b.y == null ? 238 : T.clamp(b.y, T.SURFACE + 44, T.H - 190);
+    var by = b.y == null ? 238 : T.clamp(b.y, T.SURFACE + 44,
+      (b.size || 44) <= 26 ? T.H - 170 : T.H - 190);
     ctx.save();
     ctx.globalAlpha = T.clamp(alpha, 0, 1);
     ctx.translate(bx, by); ctx.scale(scale, scale);
     ctx.textAlign = 'center';
     ctx.font = '700 ' + (b.size || 44) + 'px Georgia, serif';
+    if ((b.size || 44) <= 26) { // anchored reward: a small dark tag on the fish
+      var bw = ctx.measureText(b.text).width + 30;
+      ctx.fillStyle = 'rgba(9,31,45,0.78)';
+      ctx.strokeStyle = 'rgba(233,190,89,0.65)'; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.roundRect(-bw / 2, -(b.size || 44) - 7, bw, (b.size || 44) + 16, 9);
+      ctx.fill(); ctx.stroke();
+    }
     ctx.fillStyle = 'rgba(9,31,45,0.55)';
     ctx.fillText(b.text, 2, 3);
     ctx.fillStyle = PAL.gold;
@@ -305,9 +308,9 @@
     ctx.fillStyle = 'rgba(244,232,200,0.8)';
     ctx.fillText('Pick one fitting — it changes how you fight', T.W / 2, 180);
 
-    var cardW = 280, cardH = 356, gap = 34;
+    var cardW = 280, cardH = 368, gap = 34;
     var totalW = cardW * 3 + gap * 2;
-    var x0 = (T.W - totalW) / 2, y0 = 202;
+    var x0 = (T.W - totalW) / 2, y0 = 198;
     T._upgradeCards = [];
     for (var i = 0; i < G.upgradeOffer.length; i++) {
       var up = G.upgradeOffer[i];
@@ -335,20 +338,57 @@
       ctx.fillText(up.role + '  ·  ' + (i + 1), cardW / 2, 29);
       // Icon medallion, drawn large with shading.
       ctx.fillStyle = 'rgba(138,111,69,0.16)';
-      ctx.beginPath(); ctx.arc(cardW / 2, 122, 62, 0, 6.29); ctx.fill();
+      ctx.beginPath(); ctx.arc(cardW / 2, 108, 52, 0, 6.29); ctx.fill();
       ctx.strokeStyle = 'rgba(138,111,69,0.45)'; ctx.lineWidth = 1.6;
-      ctx.beginPath(); ctx.arc(cardW / 2, 122, 62, 0, 6.29); ctx.stroke();
-      upgradeIcon(ctx, up.icon, cardW / 2, 122, 72, up.accent);
+      ctx.beginPath(); ctx.arc(cardW / 2, 108, 52, 0, 6.29); ctx.stroke();
+      upgradeIcon(ctx, up.icon, cardW / 2, 108, 62, up.accent);
       ctx.fillStyle = PAL.ink; ctx.font = '700 25px Georgia, serif';
-      ctx.fillText(up.name, cardW / 2, 222);
-      ctx.fillStyle = up.accent; ctx.font = '700 27px Georgia, serif';
-      ctx.fillText(up.big, cardW / 2, 260);
-      // One concrete line: exactly what changes in the next fight.
+      ctx.fillText(up.name, cardW / 2, 196);
+      // The concrete change, fitted to the card — never a bare multiplier
+      // that could be confused with the current's own assist.
+      ctx.fillStyle = up.accent;
+      var bigSize = 27;
+      ctx.font = '700 ' + bigSize + 'px Georgia, serif';
+      while (ctx.measureText(up.big).width > cardW - 34 && bigSize > 17) {
+        bigSize -= 1; ctx.font = '700 ' + bigSize + 'px Georgia, serif';
+      }
+      ctx.fillText(up.big, cardW / 2, 230);
+      var descY = 272;
+      if (up.drainBar) {
+        // Two-tone stamina bar: the counter's normal bite in seafoam,
+        // the extra half this fitting adds in gold.
+        var barW = 196, barX = cardW / 2 - barW / 2, barY = 244;
+        ctx.fillStyle = 'rgba(9,31,45,0.18)';
+        ctx.beginPath(); ctx.roundRect(barX, barY, barW, 15, 7); ctx.fill();
+        ctx.fillStyle = PAL.teal;
+        ctx.beginPath(); ctx.roundRect(barX, barY, barW * 0.44, 15, [7, 0, 0, 7]); ctx.fill();
+        ctx.fillStyle = PAL.gold;
+        ctx.fillRect(barX + barW * 0.44, barY, barW * 0.22, 15);
+        ctx.strokeStyle = 'rgba(9,31,45,0.35)'; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.roundRect(barX, barY, barW, 15, 7); ctx.stroke();
+        ctx.font = '700 11px Georgia, serif'; ctx.textAlign = 'center';
+        ctx.fillStyle = 'rgba(9,31,45,0.72)';
+        ctx.fillText('COUNTER', barX + barW * 0.22, barY + 30);
+        ctx.fillStyle = '#9a741f';
+        ctx.fillText('+50% EXTRA', barX + barW * 0.55, barY + 30);
+        descY = 298;
+      }
+      // One concrete line, wrapped: exactly what changes in the next fight.
       ctx.fillStyle = 'rgba(9,31,45,0.78)'; ctx.font = 'italic 600 14.5px Georgia, serif';
-      ctx.fillText(up.desc, cardW / 2, 296);
+      ctx.textAlign = 'center';
+      var words = up.desc.split(' '), line = '', lines = [];
+      for (var wi = 0; wi < words.length; wi++) {
+        if (ctx.measureText(line + ' ' + words[wi]).width > cardW - 40 && line) {
+          lines.push(line); line = words[wi];
+        } else line = line ? line + ' ' + words[wi] : words[wi];
+      }
+      if (line) lines.push(line);
+      for (var li = 0; li < lines.length; li++) {
+        ctx.fillText(lines[li], cardW / 2, descY + li * 19 - (lines.length - 1) * 9);
+      }
       if (selected) {
         ctx.save();
-        ctx.translate(cardW / 2, 330); ctx.rotate(-0.05);
+        ctx.translate(cardW / 2, 336); ctx.rotate(-0.05);
         ctx.strokeStyle = PAL.brick; ctx.lineWidth = 2.6;
         ctx.beginPath(); ctx.roundRect(-72, -17, 144, 34, 6); ctx.stroke();
         ctx.fillStyle = PAL.brick; ctx.font = '700 16px Georgia, serif'; ctx.textAlign = 'center';
@@ -376,7 +416,11 @@
       }
       return id;
     });
-    var loadText = ownedNames.length ? 'FITTED: ' + ownedNames.join('  ·  ') : 'No fittings yet — the boat is bare.';
+    var loadText = (ownedNames.length ? 'FITTED: ' + ownedNames.join('  \u00b7  ') : 'No fittings yet \u2014 the boat is bare.') +
+      '   \u00b7   CAUGHT ' + G.caught + '   \u00b7   $' + G.coins + '   \u00b7   ' +
+      Math.floor(Math.max(0, G.timeLeft) / 60) + ':' +
+      (Math.floor(Math.max(0, G.timeLeft) % 60) < 10 ? '0' : '') +
+      Math.floor(Math.max(0, G.timeLeft) % 60) + ' LEFT';
     ctx.font = '600 15px Georgia, serif';
     var loadW = ctx.measureText(loadText).width + 40;
     panel(ctx, T.W / 2 - loadW / 2, y0 + cardH + 22, loadW, 34, 0.78);
@@ -389,29 +433,71 @@
     ctx.fillStyle = 'rgba(9,31,45,0.30)';
     ctx.fillRect(0, 0, T.W, T.H);
 
-    // Left 55%: the trophy moment — the King breaches beside the small boat.
+    // Left 55%: the trophy moment — the King breaches beside the small
+    // boat, and the water carries its weight: a low, wide wave pressed
+    // out under the tail, droplets thinning along the leap, the hull
+    // heeling toward the displaced sea.
     if (s.legendary) {
-      var leap = { sp: T.speciesById('king'), x: 336, y: T.SURFACE - 34 + Math.sin(t * 1.6) * 6,
+      if (T.drawBoat) T.drawBoat(ctx, t); // boat back over the dim, heeling
+      var leap = { sp: T.speciesById('king'), x: 336, y: T.SURFACE - 26 + Math.sin(t * 1.6) * 6,
         vx: 90, vy: -70, dir: 1, phase: t * 3.2, puff: 0, hooked: false, drawScale: 0.92 };
+      // Pressed wave: broad mound under the belly, trough at the tail.
+      var mound = ctx.createLinearGradient(0, T.SURFACE - 26, 0, T.SURFACE + 30);
+      mound.addColorStop(0, 'rgba(190,232,214,0.75)');
+      mound.addColorStop(0.45, 'rgba(131,201,181,0.5)');
+      mound.addColorStop(1, 'rgba(131,201,181,0)');
+      ctx.fillStyle = mound;
+      ctx.beginPath();
+      ctx.moveTo(96, T.SURFACE + 16);
+      ctx.quadraticCurveTo(210, T.SURFACE - 30, 348, T.SURFACE - 12);
+      ctx.quadraticCurveTo(486, T.SURFACE + 2, 612, T.SURFACE + 18);
+      ctx.quadraticCurveTo(360, T.SURFACE + 34, 96, T.SURFACE + 16);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = 'rgba(9,31,45,0.35)'; // trough where the tail drives down
+      ctx.beginPath();
+      ctx.ellipse(196, T.SURFACE + 8, 92, 13, -0.04, 0, 6.29); ctx.fill();
+      // Foam crest only where the body leaves the water.
+      ctx.strokeStyle = 'rgba(244,232,200,0.9)'; ctx.lineCap = 'round'; ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(150, T.SURFACE + 2);
+      ctx.quadraticCurveTo(268, T.SURFACE - 24, 402, T.SURFACE - 8);
+      ctx.stroke();
+      ctx.lineWidth = 2.4; ctx.strokeStyle = 'rgba(244,232,200,0.55)';
+      ctx.beginPath();
+      ctx.moveTo(404, T.SURFACE - 6);
+      ctx.quadraticCurveTo(500, T.SURFACE + 4, 596, T.SURFACE + 16);
+      ctx.stroke();
       ctx.save();
-      ctx.translate(leap.x, leap.y); ctx.rotate(-0.36); ctx.translate(-leap.x, -leap.y);
+      ctx.translate(leap.x, leap.y); ctx.rotate(-0.34); ctx.translate(-leap.x, -leap.y);
       T.drawFish(ctx, leap, t);
       ctx.restore();
-      // Breach splash crown under the leap.
-      ctx.strokeStyle = 'rgba(244,232,200,0.85)'; ctx.lineCap = 'round';
-      for (var sp2 = 0; sp2 < 9; sp2++) {
-        var sx = 250 + sp2 * 26, sh = 26 + Math.sin(sp2 * 1.7 + t * 3) * 12 + (sp2 === 4 ? 30 : 0);
-        ctx.lineWidth = 3.4;
+      // Droplets shed along the leap arc, thinning as they rise.
+      for (var dr = 0; dr < 26; dr++) {
+        var du = dr / 25;
+        var dx2 = 176 + du * 330 + Math.sin(dr * 12.9898) * 16;
+        var dy2 = T.SURFACE - 6 - Math.sin(du * Math.PI * 0.82) * 96 + Math.cos(dr * 7.233) * 12;
+        ctx.fillStyle = 'rgba(238,243,223,' + (0.92 - du * 0.62) + ')';
         ctx.beginPath();
-        ctx.moveTo(sx, T.SURFACE + 6);
-        ctx.quadraticCurveTo(sx + (sp2 - 4) * 4, T.SURFACE - sh, sx + (sp2 - 4) * 9, T.SURFACE - sh * 0.35);
+        ctx.arc(dx2, dy2, 4.6 - du * 3.1, 0, 6.29); ctx.fill();
+      }
+      // Sheet water falling off the belly, close under the body.
+      ctx.strokeStyle = 'rgba(220,238,226,0.5)'; ctx.lineWidth = 2.2;
+      for (var sh2 = 0; sh2 < 6; sh2++) {
+        var shx = 252 + sh2 * 34;
+        ctx.beginPath();
+        ctx.moveTo(shx, T.SURFACE - 34 + sh2 * 5);
+        ctx.quadraticCurveTo(shx - 4, T.SURFACE - 12, shx - 9, T.SURFACE + 4);
         ctx.stroke();
       }
-      ctx.fillStyle = 'rgba(244,232,200,0.9)';
       ctx.font = '700 19px Georgia, serif'; ctx.textAlign = 'center';
+      ctx.fillStyle = 'rgba(9,31,45,0.65)';
+      ctx.fillText('THE ABYSSAL KING', 349, T.SURFACE + 93);
+      ctx.fillStyle = 'rgba(244,232,200,0.95)';
       ctx.fillText('THE ABYSSAL KING', 348, T.SURFACE + 92);
       ctx.font = 'italic 600 15px Georgia, serif';
-      ctx.fillStyle = 'rgba(244,232,200,0.8)';
+      ctx.fillStyle = 'rgba(9,31,45,0.65)';
+      ctx.fillText('borrowed currents brought down a legend', 349, T.SURFACE + 117);
+      ctx.fillStyle = 'rgba(244,232,200,0.85)';
       ctx.fillText('borrowed currents brought down a legend', 348, T.SURFACE + 116);
     }
 
